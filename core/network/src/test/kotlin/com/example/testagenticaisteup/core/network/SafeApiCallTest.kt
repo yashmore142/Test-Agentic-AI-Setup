@@ -16,28 +16,30 @@ import java.net.UnknownHostException
 import kotlin.coroutines.cancellation.CancellationException
 
 class SafeApiCallTest {
-
     @Test
-    fun `given call succeeds then returns success`() = runTest {
-        assertThat(safeApiCall { 1 }).isEqualTo(AppResult.Success(1))
-    }
-
-    @Test
-    fun `given exceptions then maps to network errors`() = runTest {
-        val cases = mapOf<Exception, DataError.Network>(
-            httpException(401) to DataError.Network.UNAUTHORIZED,
-            httpException(404) to DataError.Network.NOT_FOUND,
-            httpException(503) to DataError.Network.SERVER,
-            UnknownHostException() to DataError.Network.NO_INTERNET,
-            SocketTimeoutException() to DataError.Network.REQUEST_TIMEOUT,
-            SerializationException("bad") to DataError.Network.SERIALIZATION,
-            IOException() to DataError.Network.NO_INTERNET,
-            IllegalStateException() to DataError.Network.UNKNOWN,
-        )
-        cases.forEach { (exception, expected) ->
-            assertThat(safeApiCall<Unit> { throw exception }).isEqualTo(AppResult.Failure(expected))
+    fun `given call succeeds then returns success`() =
+        runTest {
+            assertThat(safeApiCall { 1 }).isEqualTo(AppResult.Success(1))
         }
-    }
+
+    @Test
+    fun `given exceptions then maps to network errors`() =
+        runTest {
+            val cases =
+                mapOf<Exception, DataError.Network>(
+                    httpException(401) to DataError.Network.UNAUTHORIZED,
+                    httpException(404) to DataError.Network.NOT_FOUND,
+                    httpException(503) to DataError.Network.SERVER,
+                    UnknownHostException() to DataError.Network.NO_INTERNET,
+                    SocketTimeoutException() to DataError.Network.REQUEST_TIMEOUT,
+                    SerializationException("bad") to DataError.Network.SERIALIZATION,
+                    IOException() to DataError.Network.NO_INTERNET,
+                    IllegalStateException() to DataError.Network.UNKNOWN,
+                )
+            cases.forEach { (exception, expected) ->
+                assertThat(safeApiCall<Unit> { throw exception }).isEqualTo(AppResult.Failure(expected))
+            }
+        }
 
     @Test
     fun `given cancellation then rethrows`() {

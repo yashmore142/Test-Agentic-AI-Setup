@@ -40,9 +40,10 @@ fun AppAsyncImage(
     error: @Composable () -> Unit = { DefaultImageError() },
 ) {
     val context = LocalContext.current
-    val request = remember(model, context) {
-        model as? ImageRequest ?: ImageRequest.Builder(context).data(model).crossfade(true).build()
-    }
+    val request =
+        remember(model, context) {
+            model as? ImageRequest ?: ImageRequest.Builder(context).data(model).crossfade(true).build()
+        }
     var state by remember(request) { mutableStateOf<AsyncImagePainter.State>(AsyncImagePainter.State.Empty) }
     Box(modifier = modifier, contentAlignment = Alignment.Center) {
         AsyncImage(
@@ -75,6 +76,7 @@ private fun DefaultImageError(modifier: Modifier = Modifier) {
 
 @PreviewLightDark
 @Composable
-private fun AppAsyncImagePreview() = TestAgenticAISteupTheme(dynamicColor = false) {
-    AppAsyncImage(model = null, contentDescription = null, modifier = Modifier.size(120.dp))
-}
+private fun AppAsyncImagePreview() =
+    TestAgenticAISteupTheme(dynamicColor = false) {
+        AppAsyncImage(model = null, contentDescription = null, modifier = Modifier.size(120.dp))
+    }

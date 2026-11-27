@@ -12,17 +12,20 @@ interface AppError
 
 typealias EmptyResult<E> = AppResult<Unit, E>
 
-inline fun <T, E : AppError, R> AppResult<T, E>.map(transform: (T) -> R): AppResult<R, E> = when (this) {
-    is AppResult.Success -> AppResult.Success(transform(data))
-    is AppResult.Failure -> this
-}
+inline fun <T, E : AppError, R> AppResult<T, E>.map(transform: (T) -> R): AppResult<R, E> =
+    when (this) {
+        is AppResult.Success -> AppResult.Success(transform(data))
+        is AppResult.Failure -> this
+    }
 
-inline fun <T, E : AppError> AppResult<T, E>.onSuccess(action: (T) -> Unit): AppResult<T, E> = apply {
-    if (this is AppResult.Success) action(data)
-}
+inline fun <T, E : AppError> AppResult<T, E>.onSuccess(action: (T) -> Unit): AppResult<T, E> =
+    apply {
+        if (this is AppResult.Success) action(data)
+    }
 
-inline fun <T, E : AppError> AppResult<T, E>.onFailure(action: (E) -> Unit): AppResult<T, E> = apply {
-    if (this is AppResult.Failure) action(error)
-}
+inline fun <T, E : AppError> AppResult<T, E>.onFailure(action: (E) -> Unit): AppResult<T, E> =
+    apply {
+        if (this is AppResult.Failure) action(error)
+    }
 
 fun <T, E : AppError> AppResult<T, E>.asEmptyResult(): EmptyResult<E> = map { }

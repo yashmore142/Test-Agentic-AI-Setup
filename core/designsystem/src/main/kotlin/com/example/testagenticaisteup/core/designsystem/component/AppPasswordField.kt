@@ -30,10 +30,11 @@ fun AppPasswordField(
     modifier: Modifier = Modifier,
     error: String? = null,
     placeholder: String? = null,
-    keyboardOptions: KeyboardOptions = KeyboardOptions(
-        keyboardType = KeyboardType.Password,
-        imeAction = ImeAction.Done,
-    ),
+    keyboardOptions: KeyboardOptions =
+        KeyboardOptions(
+            keyboardType = KeyboardType.Password,
+            imeAction = ImeAction.Done,
+        ),
     keyboardActions: KeyboardActions = KeyboardActions.Default,
     enabled: Boolean = true,
 ) {
@@ -48,9 +49,10 @@ fun AppPasswordField(
         trailingIcon = {
             AppIconButton(
                 icon = if (isVisible) AppIcons.VisibilityOff else AppIcons.Visibility,
-                contentDescription = stringResource(
-                    if (isVisible) R.string.designsystem_hide_password else R.string.designsystem_show_password,
-                ),
+                contentDescription =
+                    stringResource(
+                        if (isVisible) R.string.designsystem_hide_password else R.string.designsystem_show_password,
+                    ),
                 onClick = { isVisible = !isVisible },
                 enabled = enabled,
             )
@@ -63,12 +65,12 @@ fun AppPasswordField(
     )
 }
 
-
 @PreviewLightDark
 @Composable
-private fun AppPasswordFieldPreview() = TestAgenticAISteupTheme(dynamicColor = false) {
-    Column(verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.sm)) {
-        AppPasswordField(value = "secret123", onValueChange = {}, label = "Password")
-        AppPasswordField(value = "123", onValueChange = {}, label = "Password", error = "Too short")
+private fun AppPasswordFieldPreview() =
+    TestAgenticAISteupTheme(dynamicColor = false) {
+        Column(verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.sm)) {
+            AppPasswordField(value = "secret123", onValueChange = {}, label = "Password")
+            AppPasswordField(value = "123", onValueChange = {}, label = "Password", error = "Too short")
+        }
     }
-}

@@ -25,44 +25,49 @@ import kotlin.io.encoding.Base64
 
 /** Stores only Base64(iv + AES-GCM ciphertext) in the dedicated `secure_session` DataStore. */
 @Singleton
-internal class SecureTokenStorage @Inject constructor(
-    @SecureDataStore private val dataStore: DataStore<Preferences>,
-    private val cipher: TokenCipher,
-    private val json: Json,
-    @IoDispatcher private val ioDispatcher: CoroutineDispatcher,
-) : TokenStorage {
+internal class SecureTokenStorage
+    @Inject
+    constructor(
+        @SecureDataStore private val dataStore: DataStore<Preferences>,
+        private val cipher: TokenCipher,
+        private val json: Json,
+        @IoDispatcher private val ioDispatcher: CoroutineDispatcher,
+    ) : TokenStorage {
+        override val tokens: Flow<AuthTokens?> =
+            dataStore.data
+                .catch { e -> if (e is IOException) emit(emptyPreferences()) else throw e }
+                .map { prefs -> prefs[KEY_TOKENS]?.let(::decode) }
+                .distinctUntilChanged()
+                .flowOn(ioDispatcher)
 
-    override val tokens: Flow<AuthTokens?> = dataStore.data
-        .catch { e -> if (e is IOException) emit(emptyPreferences()) else throw e }
-        .map { prefs -> prefs[KEY_TOKENS]?.let(::decode) }
-        .distinctUntilChanged()
-        .flowOn(ioDispatcher)
+        override suspend fun get(): AuthTokens? = tokens.first()
 
-    override suspend fun get(): AuthTokens? = tokens.first()
+        override suspend fun save(tokens: AuthTokens) =
+            withContext(ioDispatcher) {
+                val encrypted = cipher.encrypt(json.encodeToString(AuthTokens.serializer(), tokens).encodeToByteArray())
+                dataStore.edit { it[KEY_TOKENS] = Base64.encode(encrypted) }
+                Unit
+            }
 
-    override suspend fun save(tokens: AuthTokens) = withContext(ioDispatcher) {
-        val encrypted = cipher.encrypt(json.encodeToString(AuthTokens.serializer(), tokens).encodeToByteArray())
-        dataStore.edit { it[KEY_TOKENS] = Base64.encode(encrypted) }
-        Unit
+        override suspend fun clear() =
+            withContext(ioDispatcher) {
+                dataStore.edit { it.remove(KEY_TOKENS) }
+                Unit
+            }
+
+        private fun decode(value: String): AuthTokens? =
+            try {
+                val plain = cipher.decrypt(Base64.decode(value))
+                json.decodeFromString(AuthTokens.serializer(), plain.decodeToString())
+            } catch (e: GeneralSecurityException) {
+                // Key invalidated / data restored to another device → unusable. Wipe the key and force re-login.
+                cipher.reset()
+                null
+            } catch (e: IllegalArgumentException) {
+                null // corrupt Base64 / JSON (SerializationException is an IllegalArgumentException)
+            }
+
+        private companion object {
+            val KEY_TOKENS = stringPreferencesKey("auth_tokens")
+        }
     }
-
-    override suspend fun clear() = withContext(ioDispatcher) {
-        dataStore.edit { it.remove(KEY_TOKENS) }
-        Unit
-    }
-
-    private fun decode(value: String): AuthTokens? = try {
-        val plain = cipher.decrypt(Base64.decode(value))
-        json.decodeFromString(AuthTokens.serializer(), plain.decodeToString())
-    } catch (e: GeneralSecurityException) {
-        // Key invalidated / data restored to another device → unusable. Wipe the key and force re-login.
-        cipher.reset()
-        null
-    } catch (e: IllegalArgumentException) {
-        null // corrupt Base64 / JSON (SerializationException is an IllegalArgumentException)
-    }
-
-    private companion object {
-        val KEY_TOKENS = stringPreferencesKey("auth_tokens")
-    }
-}

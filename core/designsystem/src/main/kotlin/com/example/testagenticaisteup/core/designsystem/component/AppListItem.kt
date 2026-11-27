@@ -15,7 +15,7 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import com.example.testagenticaisteup.core.designsystem.icon.AppIcons
 import com.example.testagenticaisteup.core.designsystem.theme.TestAgenticAISteupTheme
 
-private const val SupportingMaxLines = 2
+private const val SUPPORTING_MAX_LINES = 2
 
 /** List row wrapping M3 [ListItem]. Semantics are merged so the row is announced as a single element. */
 @Composable
@@ -28,18 +28,20 @@ fun AppListItem(
     trailing: (@Composable () -> Unit)? = null,
     onClick: (() -> Unit)? = null,
 ) {
-    val interaction = if (onClick != null) {
-        Modifier.clickable(role = Role.Button, onClick = onClick)
-    } else {
-        Modifier.semantics(mergeDescendants = true) {}
-    }
+    val interaction =
+        if (onClick != null) {
+            Modifier.clickable(role = Role.Button, onClick = onClick)
+        } else {
+            Modifier.semantics(mergeDescendants = true) {}
+        }
     ListItem(
         headlineContent = { Text(text = headline, maxLines = 1, overflow = TextOverflow.Ellipsis) },
         modifier = modifier.then(interaction),
         overlineContent = overline?.let { { Text(it) } },
-        supportingContent = supporting?.let {
-            { Text(text = it, maxLines = SupportingMaxLines, overflow = TextOverflow.Ellipsis) }
-        },
+        supportingContent =
+            supporting?.let {
+                { Text(text = it, maxLines = SUPPORTING_MAX_LINES, overflow = TextOverflow.Ellipsis) }
+            },
         leadingContent = leading,
         trailingContent = trailing,
     )
@@ -48,16 +50,17 @@ fun AppListItem(
 @PreviewLightDark
 @PreviewFontScale
 @Composable
-private fun AppListItemPreview() = TestAgenticAISteupTheme(dynamicColor = false) {
-    Column {
-        AppListItem(headline = "Headline only")
-        AppListItem(
-            headline = "Jane Doe",
-            supporting = "Last seen 5 minutes ago — a longer supporting line that may wrap onto two lines",
-            overline = "Contact",
-            leading = { AppAvatar(imageUrl = null, name = "Jane Doe") },
-            trailing = { Icon(AppIcons.MoreVert, contentDescription = null) },
-            onClick = {},
-        )
+private fun AppListItemPreview() =
+    TestAgenticAISteupTheme(dynamicColor = false) {
+        Column {
+            AppListItem(headline = "Headline only")
+            AppListItem(
+                headline = "Jane Doe",
+                supporting = "Last seen 5 minutes ago — a longer supporting line that may wrap onto two lines",
+                overline = "Contact",
+                leading = { AppAvatar(imageUrl = null, name = "Jane Doe") },
+                trailing = { Icon(AppIcons.MoreVert, contentDescription = null) },
+                onClick = {},
+            )
+        }
     }
-}

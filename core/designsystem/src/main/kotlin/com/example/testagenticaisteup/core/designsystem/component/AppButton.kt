@@ -68,9 +68,10 @@ fun AppButton(
 ) {
     val loadingDescription = stringResource(R.string.designsystem_loading)
     val isEnabled = enabled && !isLoading
-    val buttonModifier = modifier
-        .heightIn(min = size.minHeight)
-        .semantics { if (isLoading) stateDescription = loadingDescription }
+    val buttonModifier =
+        modifier
+            .heightIn(min = size.minHeight)
+            .semantics { if (isLoading) stateDescription = loadingDescription }
     val contentPadding = PaddingValues(horizontal = size.horizontalPadding(), vertical = AppTheme.spacing.sm)
     val textStyle = size.textStyle()
 
@@ -103,78 +104,97 @@ fun AppButton(
     }
 
     when (variant) {
-        AppButtonVariant.Primary -> Button(
-            onClick = onClick,
-            modifier = buttonModifier,
-            enabled = isEnabled,
-            contentPadding = contentPadding,
-            content = content,
-        )
-        AppButtonVariant.Secondary -> FilledTonalButton(
-            onClick = onClick,
-            modifier = buttonModifier,
-            enabled = isEnabled,
-            contentPadding = contentPadding,
-            content = content,
-        )
-        AppButtonVariant.Outlined -> OutlinedButton(
-            onClick = onClick,
-            modifier = buttonModifier,
-            enabled = isEnabled,
-            contentPadding = contentPadding,
-            content = content,
-        )
-        AppButtonVariant.Text -> TextButton(
-            onClick = onClick,
-            modifier = buttonModifier,
-            enabled = isEnabled,
-            contentPadding = contentPadding,
-            content = content,
-        )
-        AppButtonVariant.Destructive -> Button(
-            onClick = onClick,
-            modifier = buttonModifier,
-            enabled = isEnabled,
-            contentPadding = contentPadding,
-            colors = ButtonDefaults.buttonColors(
-                containerColor = MaterialTheme.colorScheme.error,
-                contentColor = MaterialTheme.colorScheme.onError,
-            ),
-            content = content,
-        )
+        AppButtonVariant.Primary -> {
+            Button(
+                onClick = onClick,
+                modifier = buttonModifier,
+                enabled = isEnabled,
+                contentPadding = contentPadding,
+                content = content,
+            )
+        }
+
+        AppButtonVariant.Secondary -> {
+            FilledTonalButton(
+                onClick = onClick,
+                modifier = buttonModifier,
+                enabled = isEnabled,
+                contentPadding = contentPadding,
+                content = content,
+            )
+        }
+
+        AppButtonVariant.Outlined -> {
+            OutlinedButton(
+                onClick = onClick,
+                modifier = buttonModifier,
+                enabled = isEnabled,
+                contentPadding = contentPadding,
+                content = content,
+            )
+        }
+
+        AppButtonVariant.Text -> {
+            TextButton(
+                onClick = onClick,
+                modifier = buttonModifier,
+                enabled = isEnabled,
+                contentPadding = contentPadding,
+                content = content,
+            )
+        }
+
+        AppButtonVariant.Destructive -> {
+            Button(
+                onClick = onClick,
+                modifier = buttonModifier,
+                enabled = isEnabled,
+                contentPadding = contentPadding,
+                colors =
+                    ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.error,
+                        contentColor = MaterialTheme.colorScheme.onError,
+                    ),
+                content = content,
+            )
+        }
     }
 }
 
 @Composable
-private fun AppButtonSize.horizontalPadding(): Dp = when (this) {
-    AppButtonSize.Small -> AppTheme.spacing.md
-    AppButtonSize.Medium -> AppTheme.spacing.xl
-    AppButtonSize.Large -> AppTheme.spacing.xxl
-}
+private fun AppButtonSize.horizontalPadding(): Dp =
+    when (this) {
+        AppButtonSize.Small -> AppTheme.spacing.md
+        AppButtonSize.Medium -> AppTheme.spacing.xl
+        AppButtonSize.Large -> AppTheme.spacing.xxl
+    }
 
 @Composable
-private fun AppButtonSize.textStyle(): TextStyle = when (this) {
-    AppButtonSize.Small -> MaterialTheme.typography.labelMedium
-    AppButtonSize.Medium -> MaterialTheme.typography.labelLarge
-    AppButtonSize.Large -> MaterialTheme.typography.titleMedium
-}
+private fun AppButtonSize.textStyle(): TextStyle =
+    when (this) {
+        AppButtonSize.Small -> MaterialTheme.typography.labelMedium
+        AppButtonSize.Medium -> MaterialTheme.typography.labelLarge
+        AppButtonSize.Large -> MaterialTheme.typography.titleMedium
+    }
 
 @PreviewLightDark
 @Composable
-private fun AppButtonVariantsPreview() = TestAgenticAISteupTheme(dynamicColor = false) {
-    Column(verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.sm)) {
-        AppButtonVariant.entries.forEach { AppButton(text = it.name, onClick = {}, variant = it) }
-        AppButton(text = "With icon", onClick = {}, leadingIcon = AppIcons.Add)
-        AppButton(text = "Disabled", onClick = {}, enabled = false)
-        AppButton(text = "Loading", onClick = {}, isLoading = true)
+private fun AppButtonVariantsPreview() =
+    TestAgenticAISteupTheme(dynamicColor = false) {
+        Column(verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.sm)) {
+            AppButtonVariant.entries.forEach { AppButton(text = it.name, onClick = {}, variant = it) }
+            AppButton(text = "With icon", onClick = {}, leadingIcon = AppIcons.Add)
+            AppButton(text = "Disabled", onClick = {}, enabled = false)
+            AppButton(text = "Loading", onClick = {}, isLoading = true)
+        }
     }
-}
 
 @PreviewLightDark
 @PreviewFontScale
 @Composable
-private fun AppButtonSizesPreview() = TestAgenticAISteupTheme(dynamicColor = false) {
-    Column(verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.sm)) {
-        AppButtonSize.entries.forEach { AppButton(text = "Size ${it.name}", onClick = {}, size = it) }
+private fun AppButtonSizesPreview() =
+    TestAgenticAISteupTheme(dynamicColor = false) {
+        Column(verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.sm)) {
+            AppButtonSize.entries.forEach { AppButton(text = "Size ${it.name}", onClick = {}, size = it) }
+        }
     }
-}

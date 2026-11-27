@@ -16,7 +16,9 @@ import javax.inject.Singleton
 internal object DatabaseModule {
     @Provides
     @Singleton
-    fun provideDatabase(@ApplicationContext context: Context): TestAgenticAISteupDatabase =
+    fun provideDatabase(
+        @ApplicationContext context: Context,
+    ): TestAgenticAISteupDatabase =
         Room.databaseBuilder(context, TestAgenticAISteupDatabase::class.java, TestAgenticAISteupDatabase.NAME).build()
 
     @Provides

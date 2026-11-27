@@ -32,23 +32,31 @@ fun AppIconButton(
 ) {
     val iconContent: @Composable () -> Unit = { Icon(imageVector = icon, contentDescription = contentDescription) }
     when (variant) {
-        AppIconButtonVariant.Standard ->
+        AppIconButtonVariant.Standard -> {
             IconButton(onClick = onClick, modifier = modifier, enabled = enabled, content = iconContent)
-        AppIconButtonVariant.Filled ->
+        }
+
+        AppIconButtonVariant.Filled -> {
             FilledIconButton(onClick = onClick, modifier = modifier, enabled = enabled, content = iconContent)
-        AppIconButtonVariant.Tonal ->
+        }
+
+        AppIconButtonVariant.Tonal -> {
             FilledTonalIconButton(onClick = onClick, modifier = modifier, enabled = enabled, content = iconContent)
-        AppIconButtonVariant.Outlined ->
+        }
+
+        AppIconButtonVariant.Outlined -> {
             OutlinedIconButton(onClick = onClick, modifier = modifier, enabled = enabled, content = iconContent)
+        }
     }
 }
 
 @PreviewLightDark
 @Composable
-private fun AppIconButtonPreview() = TestAgenticAISteupTheme(dynamicColor = false) {
-    Row(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.sm)) {
-        AppIconButtonVariant.entries.forEach {
-            AppIconButton(icon = AppIcons.Favorite, contentDescription = it.name, onClick = {}, variant = it)
+private fun AppIconButtonPreview() =
+    TestAgenticAISteupTheme(dynamicColor = false) {
+        Row(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.sm)) {
+            AppIconButtonVariant.entries.forEach {
+                AppIconButton(icon = AppIcons.Favorite, contentDescription = it.name, onClick = {}, variant = it)
+            }
         }
     }
-}

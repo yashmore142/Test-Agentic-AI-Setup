@@ -22,49 +22,51 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
-internal class HomeViewModel @Inject constructor(
-    getArticles: GetArticlesUseCase,
-    private val refreshArticles: RefreshArticlesUseCase,
-) : ViewModel() {
+internal class HomeViewModel
+    @Inject
+    constructor(
+        getArticles: GetArticlesUseCase,
+        private val refreshArticles: RefreshArticlesUseCase,
+    ) : ViewModel() {
+        private val _uiState = MutableStateFlow(HomeUiState(isLoading = true))
+        val uiState: StateFlow<HomeUiState> = _uiState.asStateFlow()
 
-    private val _uiState = MutableStateFlow(HomeUiState(isLoading = true))
-    val uiState: StateFlow<HomeUiState> = _uiState.asStateFlow()
+        private val _effects = Channel<HomeUiEffect>(Channel.BUFFERED)
+        val effects: Flow<HomeUiEffect> = _effects.receiveAsFlow()
 
-    private val _effects = Channel<HomeUiEffect>(Channel.BUFFERED)
-    val effects: Flow<HomeUiEffect> = _effects.receiveAsFlow()
+        private var refreshJob: Job? = null
 
-    private var refreshJob: Job? = null
-
-    init {
-        getArticles()
-            .onEach { articles -> _uiState.update { it.copy(articles = articles.toImmutableList()) } }
-            .launchIn(viewModelScope)
-        refresh()
-    }
-
-    fun onAction(action: HomeUiAction) {
-        when (action) {
-            HomeUiAction.Refresh, HomeUiAction.Retry -> refresh()
+        init {
+            getArticles()
+                .onEach { articles -> _uiState.update { it.copy(articles = articles.toImmutableList()) } }
+                .launchIn(viewModelScope)
+            refresh()
         }
-    }
 
-    private fun refresh() {
-        if (refreshJob?.isActive == true) return
-        refreshJob = viewModelScope.launch {
-            _uiState.update { state ->
-                val hasContent = state.articles.isNotEmpty()
-                state.copy(isLoading = !hasContent, isRefreshing = hasContent, errorMessage = null)
+        fun onAction(action: HomeUiAction) {
+            when (action) {
+                HomeUiAction.Refresh, HomeUiAction.Retry -> refresh()
             }
-            val result = refreshArticles()
-            if (result is AppResult.Failure) {
-                val message = result.error.asUiText()
-                if (_uiState.value.articles.isEmpty()) {
-                    _uiState.update { it.copy(errorMessage = message) }
-                } else {
-                    _effects.send(HomeUiEffect.ShowSnackbar(message))
+        }
+
+        private fun refresh() {
+            if (refreshJob?.isActive == true) return
+            refreshJob =
+                viewModelScope.launch {
+                    _uiState.update { state ->
+                        val hasContent = state.articles.isNotEmpty()
+                        state.copy(isLoading = !hasContent, isRefreshing = hasContent, errorMessage = null)
+                    }
+                    val result = refreshArticles()
+                    if (result is AppResult.Failure) {
+                        val message = result.error.asUiText()
+                        if (_uiState.value.articles.isEmpty()) {
+                            _uiState.update { it.copy(errorMessage = message) }
+                        } else {
+                            _effects.send(HomeUiEffect.ShowSnackbar(message))
+                        }
+                    }
+                    _uiState.update { it.copy(isLoading = false, isRefreshing = false) }
                 }
-            }
-            _uiState.update { it.copy(isLoading = false, isRefreshing = false) }
         }
     }
-}

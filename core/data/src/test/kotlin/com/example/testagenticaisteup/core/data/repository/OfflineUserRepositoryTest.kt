@@ -17,27 +17,28 @@ import org.junit.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class OfflineUserRepositoryTest {
-
     private val dao = FakeUserDao()
     private val repository = OfflineUserRepository(dao, UnconfinedTestDispatcher())
 
     @Test
-    fun `given saved user when observing then emits mapped user`() = runTest {
-        repository.observeCurrentUser().test {
-            assertThat(awaitItem()).isNull()
-            assertThat(repository.saveUser(testUser())).isEqualTo(AppResult.Success(Unit))
-            assertThat(awaitItem()).isEqualTo(testUser())
-            repository.clear()
-            assertThat(awaitItem()).isNull()
+    fun `given saved user when observing then emits mapped user`() =
+        runTest {
+            repository.observeCurrentUser().test {
+                assertThat(awaitItem()).isNull()
+                assertThat(repository.saveUser(testUser())).isEqualTo(AppResult.Success(Unit))
+                assertThat(awaitItem()).isEqualTo(testUser())
+                repository.clear()
+                assertThat(awaitItem()).isNull()
+            }
         }
-    }
 
     @Test
-    fun `given disk full when saving then returns DISK_FULL`() = runTest {
-        dao.failWith = SQLiteFullException()
+    fun `given disk full when saving then returns DISK_FULL`() =
+        runTest {
+            dao.failWith = SQLiteFullException()
 
-        assertThat(repository.saveUser(testUser())).isEqualTo(AppResult.Failure(DataError.Local.DISK_FULL))
-    }
+            assertThat(repository.saveUser(testUser())).isEqualTo(AppResult.Failure(DataError.Local.DISK_FULL))
+        }
 
     private class FakeUserDao : UserDao {
         private val user = MutableStateFlow<UserEntity?>(null)

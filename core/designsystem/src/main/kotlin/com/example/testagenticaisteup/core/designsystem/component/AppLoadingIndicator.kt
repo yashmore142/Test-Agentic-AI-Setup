@@ -17,7 +17,7 @@ import com.example.testagenticaisteup.core.designsystem.theme.AppTheme
 import com.example.testagenticaisteup.core.designsystem.theme.TestAgenticAISteupTheme
 
 private val DefaultIndicatorSize = 40.dp
-private const val StrokeWidthRatio = 10f
+private const val STROKE_WIDTH_RATIO = 10f
 
 /** Indeterminate circular loader announced as "Loading". */
 @Composable
@@ -27,19 +27,21 @@ fun AppLoadingIndicator(
 ) {
     val description = stringResource(R.string.designsystem_loading)
     CircularProgressIndicator(
-        modifier = modifier
-            .size(size)
-            .semantics { contentDescription = description },
-        strokeWidth = size / StrokeWidthRatio,
+        modifier =
+            modifier
+                .size(size)
+                .semantics { contentDescription = description },
+        strokeWidth = size / STROKE_WIDTH_RATIO,
     )
 }
 
 @PreviewLightDark
 @Composable
-private fun AppLoadingIndicatorPreview() = TestAgenticAISteupTheme(dynamicColor = false) {
-    Row(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.lg)) {
-        AppLoadingIndicator(size = AppTheme.spacing.xl)
-        AppLoadingIndicator()
-        AppLoadingIndicator(size = AppTheme.spacing.xxxl)
+private fun AppLoadingIndicatorPreview() =
+    TestAgenticAISteupTheme(dynamicColor = false) {
+        Row(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.lg)) {
+            AppLoadingIndicator(size = AppTheme.spacing.xl)
+            AppLoadingIndicator()
+            AppLoadingIndicator(size = AppTheme.spacing.xxxl)
+        }
     }
-}

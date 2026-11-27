@@ -64,11 +64,12 @@ fun EmptyContent(
 @PreviewLightDark
 @PreviewFontScale
 @Composable
-private fun EmptyContentPreview() = TestAgenticAISteupTheme(dynamicColor = false) {
-    EmptyContent(
-        title = "No messages yet",
-        message = "When someone writes to you, it shows up here.",
-        modifier = Modifier.fillMaxSize(),
-        action = { AppButton(text = "Start a chat", onClick = {}, variant = AppButtonVariant.Secondary) },
-    )
-}
+private fun EmptyContentPreview() =
+    TestAgenticAISteupTheme(dynamicColor = false) {
+        EmptyContent(
+            title = "No messages yet",
+            message = "When someone writes to you, it shows up here.",
+            modifier = Modifier.fillMaxSize(),
+            action = { AppButton(text = "Start a chat", onClick = {}, variant = AppButtonVariant.Secondary) },
+        )
+    }

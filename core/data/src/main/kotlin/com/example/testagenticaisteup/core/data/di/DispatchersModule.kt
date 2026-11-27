@@ -33,6 +33,8 @@ internal object DispatchersModule {
     @Provides
     @Singleton
     @ApplicationScope
-    fun provideApplicationScope(@DefaultDispatcher dispatcher: CoroutineDispatcher): CoroutineScope =
+    fun provideApplicationScope(
+        @DefaultDispatcher dispatcher: CoroutineDispatcher,
+    ): CoroutineScope =
         CoroutineScope(SupervisorJob() + dispatcher)
 }

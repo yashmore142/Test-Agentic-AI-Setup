@@ -9,18 +9,20 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Test
 
 class ThemeModeUseCasesTest {
+    private val repository =
+        object : UserPreferencesRepository {
+            override val themeMode = MutableStateFlow(ThemeMode.SYSTEM)
 
-    private val repository = object : UserPreferencesRepository {
-        override val themeMode = MutableStateFlow(ThemeMode.SYSTEM)
-        override suspend fun setThemeMode(themeMode: ThemeMode) {
-            this.themeMode.value = themeMode
+            override suspend fun setThemeMode(themeMode: ThemeMode) {
+                this.themeMode.value = themeMode
+            }
         }
-    }
 
     @Test
-    fun `given dark selected when observe then emits dark`() = runTest {
-        SetThemeModeUseCase(repository)(ThemeMode.DARK)
+    fun `given dark selected when observe then emits dark`() =
+        runTest {
+            SetThemeModeUseCase(repository)(ThemeMode.DARK)
 
-        assertThat(ObserveThemeModeUseCase(repository)().first()).isEqualTo(ThemeMode.DARK)
-    }
+            assertThat(ObserveThemeModeUseCase(repository)().first()).isEqualTo(ThemeMode.DARK)
+        }
 }

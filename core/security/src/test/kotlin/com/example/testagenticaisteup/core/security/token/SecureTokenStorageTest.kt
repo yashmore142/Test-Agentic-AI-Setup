@@ -18,7 +18,6 @@ import java.io.File
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class SecureTokenStorageTest {
-
     @get:Rule val tmpFolder: TemporaryFolder = TemporaryFolder.builder().assureDeletion().build()
 
     private val testDispatcher = UnconfinedTestDispatcher()
@@ -31,58 +30,63 @@ class SecureTokenStorageTest {
         }
 
     @Test
-    fun `given saved tokens when get then returns same tokens`() = runTest(testDispatcher) {
-        val (_, storage) = createStorage()
+    fun `given saved tokens when get then returns same tokens`() =
+        runTest(testDispatcher) {
+            val (_, storage) = createStorage()
 
-        storage.save(tokens)
+            storage.save(tokens)
 
-        assertThat(storage.get()).isEqualTo(tokens)
-    }
-
-    @Test
-    fun `given saved tokens when inspecting raw store then plaintext token is not stored`() = runTest(testDispatcher) {
-        val (dataStore, storage) = createStorage()
-
-        storage.save(tokens)
-
-        dataStore.data.test {
-            val raw = awaitItem()[stringPreferencesKey("auth_tokens")]
-            assertThat(raw).isNotNull()
-            assertThat(raw).doesNotContain("access-1")
-            assertThat(raw).doesNotContain("refresh-1")
+            assertThat(storage.get()).isEqualTo(tokens)
         }
-    }
 
     @Test
-    fun `given saved tokens when clear then emits null`() = runTest(testDispatcher) {
-        val (_, storage) = createStorage()
-        storage.save(tokens)
+    fun `given saved tokens when inspecting raw store then plaintext token is not stored`() =
+        runTest(testDispatcher) {
+            val (dataStore, storage) = createStorage()
 
-        storage.tokens.test {
-            assertThat(awaitItem()).isEqualTo(tokens)
-            storage.clear()
-            assertThat(awaitItem()).isNull()
+            storage.save(tokens)
+
+            dataStore.data.test {
+                val raw = awaitItem()[stringPreferencesKey("auth_tokens")]
+                assertThat(raw).isNotNull()
+                assertThat(raw).doesNotContain("access-1")
+                assertThat(raw).doesNotContain("refresh-1")
+            }
         }
-    }
 
     @Test
-    fun `given corrupt base64 when get then returns null`() = runTest(testDispatcher) {
-        val (dataStore, storage) = createStorage()
+    fun `given saved tokens when clear then emits null`() =
+        runTest(testDispatcher) {
+            val (_, storage) = createStorage()
+            storage.save(tokens)
 
-        dataStore.edit { it[stringPreferencesKey("auth_tokens")] = "%%% not base64 %%%" }
-
-        assertThat(storage.get()).isNull()
-        assertThat(cipher.resetCount).isEqualTo(0)
-    }
+            storage.tokens.test {
+                assertThat(awaitItem()).isEqualTo(tokens)
+                storage.clear()
+                assertThat(awaitItem()).isNull()
+            }
+        }
 
     @Test
-    fun `given key invalidated when get then returns null and resets key`() = runTest(testDispatcher) {
-        val (_, storage) = createStorage()
-        storage.save(tokens)
+    fun `given corrupt base64 when get then returns null`() =
+        runTest(testDispatcher) {
+            val (dataStore, storage) = createStorage()
 
-        cipher.failOnDecrypt = true
+            dataStore.edit { it[stringPreferencesKey("auth_tokens")] = "%%% not base64 %%%" }
 
-        assertThat(storage.get()).isNull()
-        assertThat(cipher.resetCount).isEqualTo(1)
-    }
+            assertThat(storage.get()).isNull()
+            assertThat(cipher.resetCount).isEqualTo(0)
+        }
+
+    @Test
+    fun `given key invalidated when get then returns null and resets key`() =
+        runTest(testDispatcher) {
+            val (_, storage) = createStorage()
+            storage.save(tokens)
+
+            cipher.failOnDecrypt = true
+
+            assertThat(storage.get()).isNull()
+            assertThat(cipher.resetCount).isEqualTo(1)
+        }
 }

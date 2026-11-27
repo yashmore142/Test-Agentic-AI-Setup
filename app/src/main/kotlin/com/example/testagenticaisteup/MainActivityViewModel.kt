@@ -15,26 +15,27 @@ import kotlinx.coroutines.flow.stateIn
 import javax.inject.Inject
 
 @HiltViewModel
-class MainActivityViewModel @Inject constructor(
-    sessionManager: SessionManager,
-    observeThemeMode: ObserveThemeModeUseCase,
-) : ViewModel() {
+class MainActivityViewModel
+    @Inject
+    constructor(
+        sessionManager: SessionManager,
+        observeThemeMode: ObserveThemeModeUseCase,
+    ) : ViewModel() {
+        val uiState: StateFlow<MainActivityUiState> =
+            combine(sessionManager.isLoggedIn, observeThemeMode()) { isLoggedIn, themeMode ->
+                MainActivityUiState.Success(isLoggedIn = isLoggedIn, themeMode = themeMode)
+            }.stateIn(
+                scope = viewModelScope,
+                started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),
+                initialValue = MainActivityUiState.Loading,
+            )
 
-    val uiState: StateFlow<MainActivityUiState> =
-        combine(sessionManager.isLoggedIn, observeThemeMode()) { isLoggedIn, themeMode ->
-            MainActivityUiState.Success(isLoggedIn = isLoggedIn, themeMode = themeMode)
-        }.stateIn(
-            scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),
-            initialValue = MainActivityUiState.Loading,
-        )
+        val sessionEvents: Flow<SessionEvent> = sessionManager.events
 
-    val sessionEvents: Flow<SessionEvent> = sessionManager.events
-
-    private companion object {
-        const val STOP_TIMEOUT_MS = 5_000L
+        private companion object {
+            const val STOP_TIMEOUT_MS = 5_000L
+        }
     }
-}
 
 sealed interface MainActivityUiState {
     data object Loading : MainActivityUiState

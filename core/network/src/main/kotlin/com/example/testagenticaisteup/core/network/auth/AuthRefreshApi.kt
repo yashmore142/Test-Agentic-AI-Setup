@@ -9,7 +9,9 @@ import retrofit2.http.POST
 /** Placeholder refresh endpoint — built on the @PublicClient Retrofit to avoid an authenticator loop. */
 internal interface AuthRefreshApi {
     @POST("auth/refresh")
-    suspend fun refresh(@Body body: RefreshRequest): RefreshResponseDto
+    suspend fun refresh(
+        @Body body: RefreshRequest,
+    ): RefreshResponseDto
 }
 
 @Serializable
@@ -24,8 +26,9 @@ internal data class RefreshResponseDto(
     @SerialName("expires_at") val expiresAtEpochSec: Long? = null,
 )
 
-internal fun RefreshResponseDto.toAuthTokens() = AuthTokens(
-    accessToken = accessToken,
-    refreshToken = refreshToken,
-    expiresAtEpochSec = expiresAtEpochSec,
-)
+internal fun RefreshResponseDto.toAuthTokens() =
+    AuthTokens(
+        accessToken = accessToken,
+        refreshToken = refreshToken,
+        expiresAtEpochSec = expiresAtEpochSec,
+    )

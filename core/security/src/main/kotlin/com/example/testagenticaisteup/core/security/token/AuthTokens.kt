@@ -12,5 +12,6 @@ data class AuthTokens(
     val refreshToken: String,
     val expiresAtEpochSec: Long? = null,
 ) {
-    override fun toString(): String = "AuthTokens(accessToken=██, refreshToken=██, expiresAtEpochSec=$expiresAtEpochSec)"
+    override fun toString(): String =
+        "AuthTokens(accessToken=██, refreshToken=██, expiresAtEpochSec=$expiresAtEpochSec)"
 }

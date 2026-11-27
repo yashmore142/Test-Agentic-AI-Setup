@@ -4,8 +4,10 @@ import com.example.testagenticaisteup.core.domain.repository.UserPreferencesRepo
 import com.example.testagenticaisteup.core.model.ThemeMode
 import javax.inject.Inject
 
-class SetThemeModeUseCase @Inject constructor(
-    private val userPreferencesRepository: UserPreferencesRepository,
-) {
-    suspend operator fun invoke(themeMode: ThemeMode) = userPreferencesRepository.setThemeMode(themeMode)
-}
+class SetThemeModeUseCase
+    @Inject
+    constructor(
+        private val userPreferencesRepository: UserPreferencesRepository,
+    ) {
+        suspend operator fun invoke(themeMode: ThemeMode) = userPreferencesRepository.setThemeMode(themeMode)
+    }

@@ -49,7 +49,7 @@ object AppTheme {
 | `AppBottomSheet` | `(onDismiss, modifier, sheetState, content)` | `ModalBottomSheet` |
 | `AppBadge`, `AppDivider` | | |
 | `AppLoadingIndicator` | `(modifier, size)` | |
-| `ShimmerBox` / `Modifier.shimmer()` | | Skeleton loading |
+| `ShimmerBox` / `Modifier.shimmer(baseColor, highlightColor)` | (Modifier.Node, no `composed`) | Skeleton loading |
 
 ### `core:ui` — composite & state components
 | Component | Purpose |

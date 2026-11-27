@@ -22,9 +22,10 @@ import com.example.testagenticaisteup.navigation.TopLevelDestination
 fun rememberTestAgenticAISteupAppState(
     navController: NavHostController = rememberNavController(),
     windowAdaptiveInfo: WindowAdaptiveInfo = currentWindowAdaptiveInfo(),
-): TestAgenticAISteupAppState = remember(navController, windowAdaptiveInfo) {
-    TestAgenticAISteupAppState(navController, windowAdaptiveInfo)
-}
+): TestAgenticAISteupAppState =
+    remember(navController, windowAdaptiveInfo) {
+        TestAgenticAISteupAppState(navController, windowAdaptiveInfo)
+    }
 
 /** UI-only app state: navigation, top-level destinations and window size. No business logic. */
 @Stable
@@ -47,11 +48,12 @@ class TestAgenticAISteupAppState(
         destination?.hierarchy?.any { it.hasRoute(topLevel.route) } == true
 
     fun navigateToTopLevelDestination(destination: TopLevelDestination) {
-        val options = navOptions {
-            popUpTo(navController.graph.findStartDestination().id) { saveState = true }
-            launchSingleTop = true
-            restoreState = true
-        }
+        val options =
+            navOptions {
+                popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                launchSingleTop = true
+                restoreState = true
+            }
         when (destination) {
             TopLevelDestination.HOME -> navController.navigateToHome(options)
         }

@@ -7,10 +7,11 @@ plugins {
 }
 
 // Base URL from local.properties (`api.base.url`) or the API_BASE_URL env var (CI); never hard-code secrets.
-val baseUrl: String = providers.environmentVariable("API_BASE_URL").orNull
-    ?: rootProject.file("local.properties").takeIf { it.exists() }
-        ?.let { file -> Properties().apply { file.inputStream().use(::load) }.getProperty("api.base.url") }
-    ?: "https://example.com/"
+val baseUrl: String =
+    providers.environmentVariable("API_BASE_URL").orNull
+        ?: rootProject.file("local.properties").takeIf { it.exists() }
+            ?.let { file -> Properties().apply { file.inputStream().use(::load) }.getProperty("api.base.url") }
+        ?: "https://example.com/"
 
 android {
     namespace = "com.example.testagenticaisteup.core.network"

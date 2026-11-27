@@ -33,13 +33,14 @@ fun AppBottomSheet(
 @OptIn(ExperimentalMaterial3Api::class)
 @PreviewLightDark
 @Composable
-private fun AppBottomSheetPreview() = TestAgenticAISteupTheme(dynamicColor = false) {
-    AppBottomSheet(onDismiss = {}) {
-        AppListItem(headline = "Share", leading = { Icon(AppIcons.Add, contentDescription = null) })
-        AppListItem(
-            headline = "Settings",
-            modifier = Modifier.navigationBarsPadding(),
-            leading = { Icon(AppIcons.Settings, contentDescription = null) },
-        )
+private fun AppBottomSheetPreview() =
+    TestAgenticAISteupTheme(dynamicColor = false) {
+        AppBottomSheet(onDismiss = {}) {
+            AppListItem(headline = "Share", leading = { Icon(AppIcons.Add, contentDescription = null) })
+            AppListItem(
+                headline = "Settings",
+                modifier = Modifier.navigationBarsPadding(),
+                leading = { Icon(AppIcons.Settings, contentDescription = null) },
+            )
+        }
     }
-}

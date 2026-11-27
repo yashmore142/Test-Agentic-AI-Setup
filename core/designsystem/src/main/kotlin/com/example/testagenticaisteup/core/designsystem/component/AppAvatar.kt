@@ -24,7 +24,7 @@ import com.example.testagenticaisteup.core.designsystem.theme.TestAgenticAISteup
 
 private val DefaultAvatarSize = 40.dp
 private val LargeAvatarThreshold = 48.dp
-private const val MaxInitials = 2
+private const val MAX_INITIALS = 2
 
 /**
  * Circular avatar. Shows [imageUrl] when available, otherwise (and while loading / on error) the initials
@@ -40,10 +40,11 @@ fun AppAvatar(
     val initials = remember(name) { initialsOf(name) }
     val fallback: @Composable () -> Unit = { AvatarInitials(initials = initials, size = size) }
     Box(
-        modifier = modifier
-            .size(size)
-            .clip(CircleShape)
-            .semantics(mergeDescendants = true) { contentDescription = name },
+        modifier =
+            modifier
+                .size(size)
+                .clip(CircleShape)
+                .semantics(mergeDescendants = true) { contentDescription = name },
         contentAlignment = Alignment.Center,
     ) {
         if (imageUrl.isNullOrBlank()) {
@@ -63,19 +64,21 @@ fun AppAvatar(
 @Composable
 private fun AvatarInitials(initials: String, size: Dp, modifier: Modifier = Modifier) {
     Box(
-        modifier = modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.primaryContainer),
+        modifier =
+            modifier
+                .fillMaxSize()
+                .background(MaterialTheme.colorScheme.primaryContainer),
         contentAlignment = Alignment.Center,
     ) {
         Text(
             text = initials,
             color = MaterialTheme.colorScheme.onPrimaryContainer,
-            style = if (size >= LargeAvatarThreshold) {
-                MaterialTheme.typography.titleLarge
-            } else {
-                MaterialTheme.typography.labelLarge
-            },
+            style =
+                if (size >= LargeAvatarThreshold) {
+                    MaterialTheme.typography.titleLarge
+                } else {
+                    MaterialTheme.typography.labelLarge
+                },
             maxLines = 1,
         )
     }
@@ -85,15 +88,16 @@ internal fun initialsOf(name: String): String =
     name.trim()
         .split(Regex("\\s+"))
         .filter { it.isNotEmpty() }
-        .take(MaxInitials)
+        .take(MAX_INITIALS)
         .joinToString(separator = "") { it.first().uppercase() }
 
 @PreviewLightDark
 @Composable
-private fun AppAvatarPreview() = TestAgenticAISteupTheme(dynamicColor = false) {
-    Row(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.sm)) {
-        AppAvatar(imageUrl = null, name = "Jane Doe")
-        AppAvatar(imageUrl = null, name = "alex", size = 56.dp)
-        AppAvatar(imageUrl = "https://example.com/avatar.png", name = "Sam Lee")
+private fun AppAvatarPreview() =
+    TestAgenticAISteupTheme(dynamicColor = false) {
+        Row(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.sm)) {
+            AppAvatar(imageUrl = null, name = "Jane Doe")
+            AppAvatar(imageUrl = null, name = "alex", size = 56.dp)
+            AppAvatar(imageUrl = "https://example.com/avatar.png", name = "Sam Lee")
+        }
     }
-}

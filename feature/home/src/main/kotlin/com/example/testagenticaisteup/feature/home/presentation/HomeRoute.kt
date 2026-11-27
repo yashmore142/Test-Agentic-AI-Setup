@@ -27,8 +27,10 @@ internal fun HomeRoute(viewModel: HomeViewModel, modifier: Modifier = Modifier) 
 
     ObserveAsEvents(viewModel.effects) { effect ->
         when (effect) {
-            is HomeUiEffect.ShowSnackbar -> scope.launch {
-                snackbarHostState.showSnackbar(effect.message.asString(context))
+            is HomeUiEffect.ShowSnackbar -> {
+                scope.launch {
+                    snackbarHostState.showSnackbar(effect.message.asString(context))
+                }
             }
         }
     }

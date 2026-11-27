@@ -26,7 +26,9 @@ internal object SecureDataStoreModule {
     @Provides
     @Singleton
     @SecureDataStore
-    fun provideSecureDataStore(@ApplicationContext context: Context): DataStore<Preferences> =
+    fun provideSecureDataStore(
+        @ApplicationContext context: Context,
+    ): DataStore<Preferences> =
         PreferenceDataStoreFactory.create(produceFile = { context.preferencesDataStoreFile(SECURE_SESSION_FILE) })
 }
 

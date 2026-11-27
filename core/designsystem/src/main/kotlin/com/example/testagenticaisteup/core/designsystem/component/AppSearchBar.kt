@@ -40,38 +40,41 @@ fun AppSearchBar(
         enabled = enabled,
         placeholder = { Text(placeholder) },
         leadingIcon = { Icon(AppIcons.Search, contentDescription = null) },
-        trailingIcon = if (query.isNotEmpty()) {
-            {
-                AppIconButton(
-                    icon = AppIcons.Close,
-                    contentDescription = stringResource(R.string.designsystem_clear_search),
-                    onClick = { onQueryChange("") },
-                    enabled = enabled,
-                )
-            }
-        } else {
-            null
-        },
+        trailingIcon =
+            if (query.isNotEmpty()) {
+                {
+                    AppIconButton(
+                        icon = AppIcons.Close,
+                        contentDescription = stringResource(R.string.designsystem_clear_search),
+                        onClick = { onQueryChange("") },
+                        enabled = enabled,
+                    )
+                }
+            } else {
+                null
+            },
         singleLine = true,
         shape = MaterialTheme.shapes.extraLarge,
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
         keyboardActions = KeyboardActions(onSearch = { onSearch(query) }),
-        colors = TextFieldDefaults.colors(
-            focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-            unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-            disabledContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-            focusedIndicatorColor = Color.Transparent,
-            unfocusedIndicatorColor = Color.Transparent,
-            disabledIndicatorColor = Color.Transparent,
-        ),
+        colors =
+            TextFieldDefaults.colors(
+                focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                disabledContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                focusedIndicatorColor = Color.Transparent,
+                unfocusedIndicatorColor = Color.Transparent,
+                disabledIndicatorColor = Color.Transparent,
+            ),
     )
 }
 
 @PreviewLightDark
 @Composable
-private fun AppSearchBarPreview() = TestAgenticAISteupTheme(dynamicColor = false) {
-    Column(verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.sm)) {
-        AppSearchBar(query = "", onQueryChange = {}, onSearch = {})
-        AppSearchBar(query = "compose", onQueryChange = {}, onSearch = {})
+private fun AppSearchBarPreview() =
+    TestAgenticAISteupTheme(dynamicColor = false) {
+        Column(verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.sm)) {
+            AppSearchBar(query = "", onQueryChange = {}, onSearch = {})
+            AppSearchBar(query = "compose", onQueryChange = {}, onSearch = {})
+        }
     }
-}

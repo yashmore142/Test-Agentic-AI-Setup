@@ -31,11 +31,17 @@ Things we learned the hard way while building this app. **Loaded into every Clau
 - **2026-11-27 — Comma in project path breaks `internal` in tests.** Kotlin's `-Xfriend-paths` is comma-separated, so
   `…/Compose and KMP, CMP/…` splits → unit tests "cannot access internal". Root `build.gradle.kts` relocates build dirs
   to `~/.gradle/project-builds/<name>/` while the path has a comma — outputs (APKs, test reports) live there.
+  Detekt's CLI also splits `--input`/`--config` on commas → root build syncs sources+config into the build dir first.
+- **2026-11-27 — compose-rules has two flavours.** `io.nlopez.compose.rules:detekt` 0.5+ targets Detekt **2.0 alpha**;
+  with Detekt 1.23.x use 0.4.27. The ktlint flavour 0.6.8 matches ktlint 1.8. (`composeRulesDetekt` in the catalog)
 <!-- e.g. - **2026-11-27 — KSP must match Kotlin.** Hilt failed with "unsupported metadata" → KSP 2.1 with Kotlin 2.2 → always pick the KSP release whose prefix equals the Kotlin version. (`gradle/libs.versions.toml`) -->
 
 ## Architecture & DI
 
 ## Compose UI
+- **2026-11-27 — `Modifier.composed {}` fails compose ktlint rules.** Write custom modifiers as `Modifier.Node`
+  (`ModifierNodeElement` + `DrawModifierNode`, animate in `coroutineScope`); pass theme colors as params since nodes
+  can't read `MaterialTheme`. (`core/designsystem/.../component/Shimmer.kt`)
 - **2026-11-27 — Experimental M3 types in a public signature leak opt-in.** `AppTopBar(scrollBehavior: TopAppBarScrollBehavior?)` forced every caller to opt in to `ExperimentalMaterial3Api` (`@OptIn` on the function doesn't help) → keep experimental types out of default APIs: plain overload + separate `@ExperimentalMaterial3Api` overload. (`core/designsystem/.../component/AppTopBar.kt`)
 
 ## Data, Network & Security

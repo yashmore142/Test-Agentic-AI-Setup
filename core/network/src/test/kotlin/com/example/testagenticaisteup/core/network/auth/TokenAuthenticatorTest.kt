@@ -29,7 +29,6 @@ import retrofit2.create
 import java.util.concurrent.atomic.AtomicInteger
 
 class TokenAuthenticatorTest {
-
     private val server = MockWebServer()
     private val tokenStorage = FakeTokenStorage()
     private val sessionManager = SessionManager(tokenStorage, CoroutineScope(Dispatchers.Unconfined))
@@ -41,37 +40,46 @@ class TokenAuthenticatorTest {
 
     @Before
     fun setUp() {
-        server.dispatcher = object : Dispatcher() {
-            override fun dispatch(request: RecordedRequest): MockResponse = when (request.url.encodedPath) {
-                "/auth/refresh" -> {
-                    refreshCalls.incrementAndGet()
-                    Thread.sleep(REFRESH_LATENCY_MS) // widen the race window for the concurrency test
-                    if (refreshSucceeds) {
-                        MockResponse(code = 200, body = """{"access_token":"new","refresh_token":"r2"}""")
-                    } else {
-                        MockResponse(code = 400)
+        server.dispatcher =
+            object : Dispatcher() {
+                override fun dispatch(request: RecordedRequest): MockResponse =
+                    when (request.url.encodedPath) {
+                        "/auth/refresh" -> {
+                            refreshCalls.incrementAndGet()
+                            Thread.sleep(REFRESH_LATENCY_MS) // widen the race window for the concurrency test
+                            if (refreshSucceeds) {
+                                MockResponse(code = 200, body = """{"access_token":"new","refresh_token":"r2"}""")
+                            } else {
+                                MockResponse(code = 400)
+                            }
+                        }
+
+                        else -> {
+                            dataCalls.incrementAndGet()
+                            if (request.headers["Authorization"] == "Bearer new") {
+                                MockResponse(code = 200, body = "ok")
+                            } else {
+                                MockResponse(code = 401)
+                            }
+                        }
                     }
-                }
-                else -> {
-                    dataCalls.incrementAndGet()
-                    if (request.headers["Authorization"] == "Bearer new") MockResponse(code = 200, body = "ok")
-                    else MockResponse(code = 401)
-                }
             }
-        }
         server.start()
 
-        val refreshApi = Retrofit.Builder()
-            .baseUrl(server.url("/"))
-            .client(OkHttpClient())
-            .addConverterFactory(Json { ignoreUnknownKeys = true }.asConverterFactory("application/json".toMediaType()))
-            .build()
-            .create<AuthRefreshApi>()
+        val json = Json { ignoreUnknownKeys = true }
+        val refreshApi =
+            Retrofit.Builder()
+                .baseUrl(server.url("/"))
+                .client(OkHttpClient())
+                .addConverterFactory(json.asConverterFactory(JSON_MEDIA_TYPE.toMediaType()))
+                .build()
+                .create<AuthRefreshApi>()
 
-        client = OkHttpClient.Builder()
-            .addInterceptor(AuthInterceptor(tokenStorage))
-            .authenticator(TokenAuthenticator(tokenStorage, refreshApi, sessionManager))
-            .build()
+        client =
+            OkHttpClient.Builder()
+                .addInterceptor(AuthInterceptor(tokenStorage))
+                .authenticator(TokenAuthenticator(tokenStorage, refreshApi, sessionManager))
+                .build()
 
         runBlocking { tokenStorage.save(AuthTokens(accessToken = "old", refreshToken = "r1")) }
     }
@@ -82,36 +90,39 @@ class TokenAuthenticatorTest {
     }
 
     @Test
-    fun `given 401 when refresh succeeds then retries with new token and saves it`() = runBlocking {
-        val response = execute()
+    fun `given 401 when refresh succeeds then retries with new token and saves it`() =
+        runBlocking {
+            val response = execute()
 
-        assertThat(response.first).isEqualTo(200)
-        assertThat(response.second).isEqualTo("ok")
-        assertThat(refreshCalls.get()).isEqualTo(1)
-        assertThat(tokenStorage.get()).isEqualTo(AuthTokens(accessToken = "new", refreshToken = "r2"))
-    }
-
-    @Test
-    fun `given concurrent 401s when refreshing then refresh is called once`() = runBlocking {
-        val codes = (1..CONCURRENT_REQUESTS).map { async(Dispatchers.IO) { execute().first } }.awaitAll()
-
-        assertThat(codes).containsExactlyElementsIn(List(CONCURRENT_REQUESTS) { 200 })
-        assertThat(refreshCalls.get()).isEqualTo(1)
-    }
+            assertThat(response.first).isEqualTo(200)
+            assertThat(response.second).isEqualTo("ok")
+            assertThat(refreshCalls.get()).isEqualTo(1)
+            assertThat(tokenStorage.get()).isEqualTo(AuthTokens(accessToken = "new", refreshToken = "r2"))
+        }
 
     @Test
-    fun `given refresh fails then session expires and request is not retried in a loop`() = runBlocking {
-        refreshSucceeds = false
-        val expired = async(Dispatchers.Unconfined) { withTimeout(TIMEOUT_MS) { sessionManager.events.first() } }
+    fun `given concurrent 401s when refreshing then refresh is called once`() =
+        runBlocking {
+            val codes = (1..CONCURRENT_REQUESTS).map { async(Dispatchers.IO) { execute().first } }.awaitAll()
 
-        val response = execute()
+            assertThat(codes).containsExactlyElementsIn(List(CONCURRENT_REQUESTS) { 200 })
+            assertThat(refreshCalls.get()).isEqualTo(1)
+        }
 
-        assertThat(response.first).isEqualTo(401)
-        assertThat(refreshCalls.get()).isEqualTo(1)
-        assertThat(dataCalls.get()).isEqualTo(1)
-        assertThat(expired.await()).isEqualTo(SessionEvent.Expired)
-        assertThat(tokenStorage.get()).isNull()
-    }
+    @Test
+    fun `given refresh fails then session expires and request is not retried in a loop`() =
+        runBlocking {
+            refreshSucceeds = false
+            val expired = async(Dispatchers.Unconfined) { withTimeout(TIMEOUT_MS) { sessionManager.events.first() } }
+
+            val response = execute()
+
+            assertThat(response.first).isEqualTo(401)
+            assertThat(refreshCalls.get()).isEqualTo(1)
+            assertThat(dataCalls.get()).isEqualTo(1)
+            assertThat(expired.await()).isEqualTo(SessionEvent.Expired)
+            assertThat(tokenStorage.get()).isNull()
+        }
 
     private fun execute(): Pair<Int, String> =
         client.newCall(Request.Builder().url(server.url("/data")).build()).execute().use { it.code to it.body.string() }
@@ -120,5 +131,6 @@ class TokenAuthenticatorTest {
         const val CONCURRENT_REQUESTS = 5
         const val REFRESH_LATENCY_MS = 100L
         const val TIMEOUT_MS = 5_000L
+        const val JSON_MEDIA_TYPE = "application/json"
     }
 }

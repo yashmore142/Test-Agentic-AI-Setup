@@ -33,7 +33,7 @@ fun AppTopBar(
     navigationIcon: (@Composable () -> Unit)? = null,
     actions: @Composable RowScope.() -> Unit = {},
 ) {
-    AppTopBarImpl(title, modifier, variant, navigationIcon, actions, scrollBehavior = null)
+    AppTopBarImpl(title, variant, navigationIcon, actions, scrollBehavior = null, modifier = modifier)
 }
 
 /**
@@ -51,18 +51,18 @@ fun AppTopBar(
     navigationIcon: (@Composable () -> Unit)? = null,
     actions: @Composable RowScope.() -> Unit = {},
 ) {
-    AppTopBarImpl(title, modifier, variant, navigationIcon, actions, scrollBehavior)
+    AppTopBarImpl(title, variant, navigationIcon, actions, scrollBehavior, modifier = modifier)
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun AppTopBarImpl(
     title: String,
-    modifier: Modifier,
     variant: AppTopBarVariant,
     navigationIcon: (@Composable () -> Unit)?,
     actions: @Composable RowScope.() -> Unit,
     scrollBehavior: TopAppBarScrollBehavior?,
+    modifier: Modifier = Modifier,
 ) {
     val titleContent: @Composable () -> Unit = {
         Text(
@@ -74,27 +74,35 @@ private fun AppTopBarImpl(
     }
     val navigation: @Composable () -> Unit = { navigationIcon?.invoke() }
     when (variant) {
-        AppTopBarVariant.Small -> TopAppBar(
-            title = titleContent,
-            modifier = modifier,
-            navigationIcon = navigation,
-            actions = actions,
-            scrollBehavior = scrollBehavior,
-        )
-        AppTopBarVariant.CenterAligned -> CenterAlignedTopAppBar(
-            title = titleContent,
-            modifier = modifier,
-            navigationIcon = navigation,
-            actions = actions,
-            scrollBehavior = scrollBehavior,
-        )
-        AppTopBarVariant.Large -> LargeTopAppBar(
-            title = titleContent,
-            modifier = modifier,
-            navigationIcon = navigation,
-            actions = actions,
-            scrollBehavior = scrollBehavior,
-        )
+        AppTopBarVariant.Small -> {
+            TopAppBar(
+                title = titleContent,
+                modifier = modifier,
+                navigationIcon = navigation,
+                actions = actions,
+                scrollBehavior = scrollBehavior,
+            )
+        }
+
+        AppTopBarVariant.CenterAligned -> {
+            CenterAlignedTopAppBar(
+                title = titleContent,
+                modifier = modifier,
+                navigationIcon = navigation,
+                actions = actions,
+                scrollBehavior = scrollBehavior,
+            )
+        }
+
+        AppTopBarVariant.Large -> {
+            LargeTopAppBar(
+                title = titleContent,
+                modifier = modifier,
+                navigationIcon = navigation,
+                actions = actions,
+                scrollBehavior = scrollBehavior,
+            )
+        }
     }
 }
 
@@ -114,15 +122,16 @@ fun AppTopBarBackButton(
 
 @PreviewLightDark
 @Composable
-private fun AppTopBarPreview() = TestAgenticAISteupTheme(dynamicColor = false) {
-    Column(verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.sm)) {
-        AppTopBarVariant.entries.forEach { variant ->
-            AppTopBar(
-                title = "${variant.name} title",
-                variant = variant,
-                navigationIcon = { AppTopBarBackButton(onClick = {}) },
-                actions = { AppIconButton(AppIcons.Settings, contentDescription = "Settings", onClick = {}) },
-            )
+private fun AppTopBarPreview() =
+    TestAgenticAISteupTheme(dynamicColor = false) {
+        Column(verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.sm)) {
+            AppTopBarVariant.entries.forEach { variant ->
+                AppTopBar(
+                    title = "${variant.name} title",
+                    variant = variant,
+                    navigationIcon = { AppTopBarBackButton(onClick = {}) },
+                    actions = { AppIconButton(AppIcons.Settings, contentDescription = "Settings", onClick = {}) },
+                )
+            }
         }
     }
-}

@@ -12,7 +12,6 @@ import org.robolectric.RobolectricTestRunner
 
 @RunWith(RobolectricTestRunner::class)
 class StatefulContentTest {
-
     @get:Rule
     val composeRule = createComposeRule()
 

@@ -35,9 +35,10 @@ fun NavGraphBuilder.authPlaceholderScreen(onContinue: () -> Unit) {
 @Composable
 internal fun AuthPlaceholderScreen(onContinue: () -> Unit, modifier: Modifier = Modifier) {
     Column(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(AppTheme.spacing.xl),
+        modifier =
+            modifier
+                .fillMaxSize()
+                .padding(AppTheme.spacing.xl),
         verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.lg, Alignment.CenterVertically),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
@@ -53,6 +54,7 @@ internal fun AuthPlaceholderScreen(onContinue: () -> Unit, modifier: Modifier = 
 
 @PreviewLightDark
 @Composable
-private fun AuthPlaceholderScreenPreview() = TestAgenticAISteupTheme {
-    AuthPlaceholderScreen(onContinue = {})
-}
+private fun AuthPlaceholderScreenPreview() =
+    TestAgenticAISteupTheme {
+        AuthPlaceholderScreen(onContinue = {})
+    }

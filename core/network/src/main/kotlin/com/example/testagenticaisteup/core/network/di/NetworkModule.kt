@@ -25,31 +25,37 @@ import javax.inject.Singleton
 @Module
 @InstallIn(SingletonComponent::class)
 internal object NetworkModule {
-
     private const val TIMEOUT_SECONDS = 30L
 
     @Provides
     @Singleton
-    fun provideJson(): Json = Json {
-        ignoreUnknownKeys = true
-        explicitNulls = false
-        coerceInputValues = true
-    }
+    fun provideJson(): Json =
+        Json {
+            ignoreUnknownKeys = true
+            explicitNulls = false
+            coerceInputValues = true
+        }
 
     @Provides
     @Singleton
     @PublicClient
-    fun providePublicOkHttpClient(): OkHttpClient = OkHttpClient.Builder()
-        .connectTimeout(TIMEOUT_SECONDS, TimeUnit.SECONDS)
-        .readTimeout(TIMEOUT_SECONDS, TimeUnit.SECONDS)
-        .writeTimeout(TIMEOUT_SECONDS, TimeUnit.SECONDS)
-        .addInterceptor(
-            HttpLoggingInterceptor().apply {
-                level = if (BuildConfig.DEBUG) HttpLoggingInterceptor.Level.BODY else HttpLoggingInterceptor.Level.NONE
-                redactHeader(HEADER_AUTHORIZATION)
-            },
-        )
-        .build()
+    fun providePublicOkHttpClient(): OkHttpClient =
+        OkHttpClient.Builder()
+            .connectTimeout(TIMEOUT_SECONDS, TimeUnit.SECONDS)
+            .readTimeout(TIMEOUT_SECONDS, TimeUnit.SECONDS)
+            .writeTimeout(TIMEOUT_SECONDS, TimeUnit.SECONDS)
+            .addInterceptor(
+                HttpLoggingInterceptor().apply {
+                    level =
+                        if (BuildConfig.DEBUG) {
+                            HttpLoggingInterceptor.Level.BODY
+                        } else {
+                            HttpLoggingInterceptor.Level.NONE
+                        }
+                    redactHeader(HEADER_AUTHORIZATION)
+                },
+            )
+            .build()
 
     @Provides
     @Singleton
@@ -58,32 +64,42 @@ internal object NetworkModule {
         @PublicClient publicClient: OkHttpClient,
         authInterceptor: AuthInterceptor,
         tokenAuthenticator: TokenAuthenticator,
-    ): OkHttpClient = publicClient.newBuilder()
-        .addInterceptor(authInterceptor)
-        .authenticator(tokenAuthenticator)
-        .build()
+    ): OkHttpClient =
+        publicClient.newBuilder()
+            .addInterceptor(authInterceptor)
+            .authenticator(tokenAuthenticator)
+            .build()
 
     @Provides
     @Singleton
     @PublicClient
-    fun providePublicRetrofit(@PublicClient client: OkHttpClient, json: Json): Retrofit =
+    fun providePublicRetrofit(
+        @PublicClient client: OkHttpClient,
+        json: Json,
+    ): Retrofit =
         retrofit(client, json)
 
     @Provides
     @Singleton
     @AuthenticatedClient
-    fun provideAuthenticatedRetrofit(@AuthenticatedClient client: OkHttpClient, json: Json): Retrofit =
+    fun provideAuthenticatedRetrofit(
+        @AuthenticatedClient client: OkHttpClient,
+        json: Json,
+    ): Retrofit =
         retrofit(client, json)
 
     @Provides
     @Singleton
-    fun provideAuthRefreshApi(@PublicClient retrofit: Retrofit): AuthRefreshApi = retrofit.create()
+    fun provideAuthRefreshApi(
+        @PublicClient retrofit: Retrofit,
+    ): AuthRefreshApi = retrofit.create()
 
-    private fun retrofit(client: OkHttpClient, json: Json): Retrofit = Retrofit.Builder()
-        .baseUrl(BuildConfig.BASE_URL)
-        .client(client)
-        .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
-        .build()
+    private fun retrofit(client: OkHttpClient, json: Json): Retrofit =
+        Retrofit.Builder()
+            .baseUrl(BuildConfig.BASE_URL)
+            .client(client)
+            .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
+            .build()
 }
 
 @Module

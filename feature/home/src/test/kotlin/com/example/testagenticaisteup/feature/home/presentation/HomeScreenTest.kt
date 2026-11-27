@@ -16,20 +16,24 @@ import org.robolectric.RobolectricTestRunner
 
 @RunWith(RobolectricTestRunner::class)
 class HomeScreenTest {
-
     @get:Rule val composeRule = createComposeRule()
 
     private val actions = mutableListOf<HomeUiAction>()
 
-    private fun setContent(state: HomeUiState) = composeRule.setContent {
-        TestAgenticAISteupTheme(dynamicColor = false) {
-            HomeScreen(uiState = state, onAction = { actions += it })
+    private fun setContent(state: HomeUiState) =
+        composeRule.setContent {
+            TestAgenticAISteupTheme(dynamicColor = false) {
+                HomeScreen(uiState = state, onAction = { actions += it })
+            }
         }
-    }
 
     @Test
     fun `given articles when rendered then titles are shown`() {
-        setContent(HomeUiState(articles = persistentListOf(testArticle("1", title = "First"), testArticle("2", title = "Second"))))
+        setContent(
+            HomeUiState(
+                articles = persistentListOf(testArticle("1", title = "First"), testArticle("2", title = "Second")),
+            ),
+        )
 
         composeRule.onNodeWithText("Home").assertIsDisplayed()
         composeRule.onNodeWithText("First").assertIsDisplayed()

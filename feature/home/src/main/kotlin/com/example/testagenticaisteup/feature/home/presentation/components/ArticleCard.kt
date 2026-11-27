@@ -54,15 +54,17 @@ internal fun ArticleCard(article: Article, modifier: Modifier = Modifier) {
 
 @PreviewLightDark
 @Composable
-private fun ArticleCardPreview() = TestAgenticAISteupTheme(dynamicColor = false) {
-    ArticleCard(
-        article = Article(
-            id = "1",
-            title = "Clean Architecture on Android",
-            summary = "How domain, data and presentation layers fit together.",
-            author = "Android Team",
-            imageUrl = null,
-            publishedAtEpochMillis = 0,
-        ),
-    )
-}
+private fun ArticleCardPreview() =
+    TestAgenticAISteupTheme(dynamicColor = false) {
+        ArticleCard(
+            article =
+                Article(
+                    id = "1",
+                    title = "Clean Architecture on Android",
+                    summary = "How domain, data and presentation layers fit together.",
+                    author = "Android Team",
+                    imageUrl = null,
+                    publishedAtEpochMillis = 0,
+                ),
+        )
+    }

@@ -20,21 +20,23 @@ sealed interface SessionEvent {
 
 /** Session state for the UI. Features see only this — never the tokens themselves. */
 @Singleton
-class SessionManager @Inject constructor(
-    private val tokenStorage: TokenStorage,
-    @ApplicationScope private val appScope: CoroutineScope,
-) {
-    val isLoggedIn: Flow<Boolean> = tokenStorage.tokens.map { it != null }.distinctUntilChanged()
+class SessionManager
+    @Inject
+    constructor(
+        private val tokenStorage: TokenStorage,
+        @ApplicationScope private val appScope: CoroutineScope,
+    ) {
+        val isLoggedIn: Flow<Boolean> = tokenStorage.tokens.map { it != null }.distinctUntilChanged()
 
-    private val _events = MutableSharedFlow<SessionEvent>(extraBufferCapacity = 1)
-    val events: SharedFlow<SessionEvent> = _events.asSharedFlow()
+        private val _events = MutableSharedFlow<SessionEvent>(extraBufferCapacity = 1)
+        val events: SharedFlow<SessionEvent> = _events.asSharedFlow()
 
-    suspend fun onLogin(tokens: AuthTokens) = tokenStorage.save(tokens)
+        suspend fun onLogin(tokens: AuthTokens) = tokenStorage.save(tokens)
 
-    suspend fun logout() = tokenStorage.clear()
+        suspend fun logout() = tokenStorage.clear()
 
-    fun onSessionExpired() {
-        appScope.launch { tokenStorage.clear() }
-        _events.tryEmit(SessionEvent.Expired)
+        fun onSessionExpired() {
+            appScope.launch { tokenStorage.clear() }
+            _events.tryEmit(SessionEvent.Expired)
+        }
     }
-}

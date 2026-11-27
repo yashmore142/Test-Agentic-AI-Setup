@@ -11,22 +11,22 @@ import org.junit.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class SessionManagerTest {
-
     private val tokenStorage = FakeTokenStorage()
     private val tokens = AuthTokens("a", "r")
 
     @Test
-    fun `given login then logout when observing isLoggedIn then emits false true false`() = runTest {
-        val sessionManager = SessionManager(tokenStorage, backgroundScope)
+    fun `given login then logout when observing isLoggedIn then emits false true false`() =
+        runTest {
+            val sessionManager = SessionManager(tokenStorage, backgroundScope)
 
-        sessionManager.isLoggedIn.test {
-            assertThat(awaitItem()).isFalse()
-            sessionManager.onLogin(tokens)
-            assertThat(awaitItem()).isTrue()
-            sessionManager.logout()
-            assertThat(awaitItem()).isFalse()
+            sessionManager.isLoggedIn.test {
+                assertThat(awaitItem()).isFalse()
+                sessionManager.onLogin(tokens)
+                assertThat(awaitItem()).isTrue()
+                sessionManager.logout()
+                assertThat(awaitItem()).isFalse()
+            }
         }
-    }
 
     @Test
     fun `given logged in when session expires then emits Expired and clears tokens`() =

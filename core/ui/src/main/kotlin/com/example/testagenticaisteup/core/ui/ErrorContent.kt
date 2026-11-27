@@ -72,10 +72,11 @@ fun ErrorContent(
 @PreviewLightDark
 @PreviewFontScale
 @Composable
-private fun ErrorContentPreview() = TestAgenticAISteupTheme(dynamicColor = false) {
-    ErrorContent(
-        message = UiText.StringResource(R.string.error_no_internet),
-        onRetry = {},
-        modifier = Modifier.fillMaxSize(),
-    )
-}
+private fun ErrorContentPreview() =
+    TestAgenticAISteupTheme(dynamicColor = false) {
+        ErrorContent(
+            message = UiText.StringResource(R.string.error_no_internet),
+            onRetry = {},
+            modifier = Modifier.fillMaxSize(),
+        )
+    }

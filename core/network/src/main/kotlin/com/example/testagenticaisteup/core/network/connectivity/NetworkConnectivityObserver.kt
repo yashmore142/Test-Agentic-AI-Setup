@@ -14,40 +14,44 @@ import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.distinctUntilChanged
 import javax.inject.Inject
 
-internal class NetworkConnectivityObserver @Inject constructor(
-    @ApplicationContext private val context: Context,
-) : ConnectivityObserver {
+internal class NetworkConnectivityObserver
+    @Inject
+    constructor(
+        @ApplicationContext private val context: Context,
+    ) : ConnectivityObserver {
+        override val isOnline: Flow<Boolean> =
+            callbackFlow {
+                val connectivityManager = context.getSystemService<ConnectivityManager>()
+                if (connectivityManager == null) {
+                    trySend(false)
+                    close()
+                    return@callbackFlow
+                }
 
-    override val isOnline: Flow<Boolean> = callbackFlow {
-        val connectivityManager = context.getSystemService<ConnectivityManager>()
-        if (connectivityManager == null) {
-            trySend(false)
-            close()
-            return@callbackFlow
-        }
+                val callback =
+                    object : ConnectivityManager.NetworkCallback() {
+                        override fun onCapabilitiesChanged(network: Network, capabilities: NetworkCapabilities) {
+                            trySend(capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED))
+                        }
 
-        val callback = object : ConnectivityManager.NetworkCallback() {
-            override fun onCapabilitiesChanged(network: Network, capabilities: NetworkCapabilities) {
-                trySend(capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED))
-            }
+                        override fun onLost(network: Network) {
+                            trySend(connectivityManager.isCurrentlyOnline())
+                        }
 
-            override fun onLost(network: Network) {
+                        override fun onUnavailable() {
+                            trySend(false)
+                        }
+                    }
+
                 trySend(connectivityManager.isCurrentlyOnline())
-            }
+                val request =
+                    NetworkRequest.Builder()
+                        .addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+                        .build()
+                connectivityManager.registerNetworkCallback(request, callback)
+                awaitClose { connectivityManager.unregisterNetworkCallback(callback) }
+            }.distinctUntilChanged().conflate()
 
-            override fun onUnavailable() {
-                trySend(false)
-            }
-        }
-
-        trySend(connectivityManager.isCurrentlyOnline())
-        val request = NetworkRequest.Builder()
-            .addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
-            .build()
-        connectivityManager.registerNetworkCallback(request, callback)
-        awaitClose { connectivityManager.unregisterNetworkCallback(callback) }
-    }.distinctUntilChanged().conflate()
-
-    private fun ConnectivityManager.isCurrentlyOnline(): Boolean =
-        getNetworkCapabilities(activeNetwork)?.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED) == true
-}
+        private fun ConnectivityManager.isCurrentlyOnline(): Boolean =
+            getNetworkCapabilities(activeNetwork)?.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED) == true
+    }

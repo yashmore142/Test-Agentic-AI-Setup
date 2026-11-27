@@ -6,7 +6,6 @@ import com.google.common.truth.Truth.assertThat
 import org.junit.Test
 
 class UserMapperTest {
-
     @Test
     fun `given entity when toDomain then maps every field`() {
         val entity = UserEntity(id = "1", name = "Jane", email = "jane@example.com", avatarUrl = "https://a/b.png")

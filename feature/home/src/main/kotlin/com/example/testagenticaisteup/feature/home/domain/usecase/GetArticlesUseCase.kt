@@ -7,9 +7,13 @@ import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 
 /** Articles, newest first. */
-internal class GetArticlesUseCase @Inject constructor(
-    private val articleRepository: ArticleRepository,
-) {
-    operator fun invoke(): Flow<List<Article>> =
-        articleRepository.observeArticles().map { articles -> articles.sortedByDescending { it.publishedAtEpochMillis } }
-}
+internal class GetArticlesUseCase
+    @Inject
+    constructor(
+        private val articleRepository: ArticleRepository,
+    ) {
+        operator fun invoke(): Flow<List<Article>> =
+            articleRepository.observeArticles().map { articles ->
+                articles.sortedByDescending { it.publishedAtEpochMillis }
+            }
+    }

@@ -25,7 +25,9 @@ import com.example.testagenticaisteup.core.designsystem.theme.TestAgenticAISteup
 @Immutable
 sealed interface PagingFooterState {
     data object Loading : PagingFooterState
+
     data class Error(val message: UiText) : PagingFooterState
+
     data object End : PagingFooterState
 }
 
@@ -37,48 +39,58 @@ fun PagingFooter(
     modifier: Modifier = Modifier,
 ) {
     Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(horizontal = AppTheme.spacing.lg, vertical = AppTheme.spacing.md),
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .padding(horizontal = AppTheme.spacing.lg, vertical = AppTheme.spacing.md),
         contentAlignment = Alignment.Center,
     ) {
         when (loadState) {
-            PagingFooterState.Loading -> AppLoadingIndicator(size = AppTheme.spacing.xl)
-            is PagingFooterState.Error -> Row(
-                horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.sm),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
+            PagingFooterState.Loading -> {
+                AppLoadingIndicator(size = AppTheme.spacing.xl)
+            }
+
+            is PagingFooterState.Error -> {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.sm),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = loadState.message.asString(),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.weight(1f, fill = false),
+                    )
+                    AppButton(
+                        text = stringResource(R.string.ui_retry),
+                        onClick = onRetry,
+                        variant = AppButtonVariant.Text,
+                        size = AppButtonSize.Small,
+                    )
+                }
+            }
+
+            PagingFooterState.End -> {
                 Text(
-                    text = loadState.message.asString(),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.error,
-                    modifier = Modifier.weight(1f, fill = false),
-                )
-                AppButton(
-                    text = stringResource(R.string.ui_retry),
-                    onClick = onRetry,
-                    variant = AppButtonVariant.Text,
-                    size = AppButtonSize.Small,
+                    text = stringResource(R.string.ui_paging_end),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            PagingFooterState.End -> Text(
-                text = stringResource(R.string.ui_paging_end),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
         }
     }
 }
 
 @PreviewLightDark
 @Composable
-private fun PagingFooterPreview() = TestAgenticAISteupTheme(dynamicColor = false) {
-    Column {
-        PagingFooter(loadState = PagingFooterState.Loading, onRetry = {})
-        PagingFooter(
-            loadState = PagingFooterState.Error(UiText.StringResource(R.string.error_no_internet)),
-            onRetry = {},
-        )
-        PagingFooter(loadState = PagingFooterState.End, onRetry = {})
+private fun PagingFooterPreview() =
+    TestAgenticAISteupTheme(dynamicColor = false) {
+        Column {
+            PagingFooter(loadState = PagingFooterState.Loading, onRetry = {})
+            PagingFooter(
+                loadState = PagingFooterState.Error(UiText.StringResource(R.string.error_no_internet)),
+                onRetry = {},
+            )
+            PagingFooter(loadState = PagingFooterState.End, onRetry = {})
+        }
     }
-}

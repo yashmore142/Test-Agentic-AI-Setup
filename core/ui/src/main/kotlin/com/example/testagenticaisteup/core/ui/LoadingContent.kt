@@ -19,6 +19,7 @@ fun LoadingContent(modifier: Modifier = Modifier) {
 
 @PreviewLightDark
 @Composable
-private fun LoadingContentPreview() = TestAgenticAISteupTheme(dynamicColor = false) {
-    LoadingContent(Modifier.fillMaxSize())
-}
+private fun LoadingContentPreview() =
+    TestAgenticAISteupTheme(dynamicColor = false) {
+        LoadingContent(Modifier.fillMaxSize())
+    }

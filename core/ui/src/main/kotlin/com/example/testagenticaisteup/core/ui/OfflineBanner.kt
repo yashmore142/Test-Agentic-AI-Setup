@@ -43,9 +43,10 @@ fun OfflineBanner(
             contentColor = MaterialTheme.colorScheme.onErrorContainer,
         ) {
             Row(
-                modifier = Modifier
-                    .padding(horizontal = AppTheme.spacing.lg, vertical = AppTheme.spacing.sm)
-                    .semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
+                modifier =
+                    Modifier
+                        .padding(horizontal = AppTheme.spacing.lg, vertical = AppTheme.spacing.sm)
+                        .semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
                 horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.sm),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -58,6 +59,7 @@ fun OfflineBanner(
 
 @PreviewLightDark
 @Composable
-private fun OfflineBannerPreview() = TestAgenticAISteupTheme(dynamicColor = false) {
-    OfflineBanner(isOffline = true)
-}
+private fun OfflineBannerPreview() =
+    TestAgenticAISteupTheme(dynamicColor = false) {
+        OfflineBanner(isOffline = true)
+    }

@@ -37,12 +37,13 @@ fun AppSwitch(
     SelectionRow(
         label = label,
         enabled = enabled,
-        modifier = modifier.toggleable(
-            value = checked,
-            enabled = enabled,
-            role = Role.Switch,
-            onValueChange = onCheckedChange,
-        ),
+        modifier =
+            modifier.toggleable(
+                value = checked,
+                enabled = enabled,
+                role = Role.Switch,
+                onValueChange = onCheckedChange,
+            ),
         labelFirst = true,
     ) {
         Switch(checked = checked, onCheckedChange = null, enabled = enabled)
@@ -61,12 +62,13 @@ fun AppCheckbox(
     SelectionRow(
         label = label,
         enabled = enabled,
-        modifier = modifier.toggleable(
-            value = checked,
-            enabled = enabled,
-            role = Role.Checkbox,
-            onValueChange = onCheckedChange,
-        ),
+        modifier =
+            modifier.toggleable(
+                value = checked,
+                enabled = enabled,
+                role = Role.Checkbox,
+                onValueChange = onCheckedChange,
+            ),
         labelFirst = false,
     ) {
         Checkbox(checked = checked, onCheckedChange = null, enabled = enabled)
@@ -88,12 +90,13 @@ fun AppRadioButton(
     SelectionRow(
         label = label,
         enabled = enabled,
-        modifier = modifier.selectable(
-            selected = selected,
-            enabled = enabled,
-            role = Role.RadioButton,
-            onClick = onClick,
-        ),
+        modifier =
+            modifier.selectable(
+                selected = selected,
+                enabled = enabled,
+                role = Role.RadioButton,
+                onClick = onClick,
+            ),
         labelFirst = false,
     ) {
         RadioButton(selected = selected, onClick = null, enabled = enabled)
@@ -109,19 +112,17 @@ private fun SelectionRow(
     control: @Composable () -> Unit,
 ) {
     Row(
-        modifier = modifier
-            .heightIn(min = MinRowHeight)
-            .padding(horizontal = AppTheme.spacing.lg, vertical = AppTheme.spacing.xs),
+        modifier =
+            modifier
+                .heightIn(min = MinRowHeight)
+                .padding(horizontal = AppTheme.spacing.lg, vertical = AppTheme.spacing.xs),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.md),
     ) {
-        if (labelFirst) {
-            SelectionLabel(label, enabled)
-            control()
-        } else {
-            control()
-            SelectionLabel(label, enabled)
-        }
+        // The control slot is emitted exactly once so its internal state survives (compose:content-slot-reused).
+        if (labelFirst) SelectionLabel(label, enabled)
+        control()
+        if (!labelFirst) SelectionLabel(label, enabled)
     }
 }
 
@@ -131,26 +132,28 @@ private fun RowScope.SelectionLabel(label: String, enabled: Boolean) {
         text = label,
         modifier = Modifier.weight(1f),
         style = MaterialTheme.typography.bodyLarge,
-        color = if (enabled) {
-            MaterialTheme.colorScheme.onSurface
-        } else {
-            MaterialTheme.colorScheme.onSurface.copy(alpha = DisabledContentAlpha)
-        },
+        color =
+            if (enabled) {
+                MaterialTheme.colorScheme.onSurface
+            } else {
+                MaterialTheme.colorScheme.onSurface.copy(alpha = DISABLED_CONTENT_ALPHA)
+            },
     )
 }
 
-private const val DisabledContentAlpha = 0.38f
+private const val DISABLED_CONTENT_ALPHA = 0.38f
 
 @PreviewLightDark
 @PreviewFontScale
 @Composable
-private fun AppSelectionControlsPreview() = TestAgenticAISteupTheme(dynamicColor = false) {
-    Column {
-        AppSwitch(checked = true, onCheckedChange = {}, label = "Notifications")
-        AppSwitch(checked = false, onCheckedChange = {}, label = "Disabled switch", enabled = false)
-        AppCheckbox(checked = true, onCheckedChange = {}, label = "Accept terms")
-        AppCheckbox(checked = false, onCheckedChange = {}, label = "Subscribe")
-        AppRadioButton(selected = true, onClick = {}, label = "Option A")
-        AppRadioButton(selected = false, onClick = {}, label = "Option B")
+private fun AppSelectionControlsPreview() =
+    TestAgenticAISteupTheme(dynamicColor = false) {
+        Column {
+            AppSwitch(checked = true, onCheckedChange = {}, label = "Notifications")
+            AppSwitch(checked = false, onCheckedChange = {}, label = "Disabled switch", enabled = false)
+            AppCheckbox(checked = true, onCheckedChange = {}, label = "Accept terms")
+            AppCheckbox(checked = false, onCheckedChange = {}, label = "Subscribe")
+            AppRadioButton(selected = true, onClick = {}, label = "Option A")
+            AppRadioButton(selected = false, onClick = {}, label = "Option B")
+        }
     }
-}

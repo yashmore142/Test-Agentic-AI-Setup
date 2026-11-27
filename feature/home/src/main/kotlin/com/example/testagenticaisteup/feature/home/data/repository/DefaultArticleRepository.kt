@@ -23,18 +23,20 @@ import javax.inject.Singleton
  * Main-safe: switches to [ioDispatcher] internally.
  */
 @Singleton
-internal class DefaultArticleRepository @Inject constructor(
-    private val api: ArticleApi,
-    @IoDispatcher private val ioDispatcher: CoroutineDispatcher,
-) : ArticleRepository {
+internal class DefaultArticleRepository
+    @Inject
+    constructor(
+        private val api: ArticleApi,
+        @IoDispatcher private val ioDispatcher: CoroutineDispatcher,
+    ) : ArticleRepository {
+        private val cache = MutableStateFlow<List<Article>>(emptyList())
 
-    private val cache = MutableStateFlow<List<Article>>(emptyList())
+        override fun observeArticles(): Flow<List<Article>> = cache.asStateFlow()
 
-    override fun observeArticles(): Flow<List<Article>> = cache.asStateFlow()
-
-    override suspend fun refresh(): EmptyResult<DataError> = withContext(ioDispatcher) {
-        safeApiCall { api.getArticles() }
-            .onSuccess { dtos -> cache.value = dtos.map { it.toDomain() } }
-            .asEmptyResult()
+        override suspend fun refresh(): EmptyResult<DataError> =
+            withContext(ioDispatcher) {
+                safeApiCall { api.getArticles() }
+                    .onSuccess { dtos -> cache.value = dtos.map { it.toDomain() } }
+                    .asEmptyResult()
+            }
     }
-}

@@ -47,13 +47,14 @@ fun AppScaffold(
 
 @PreviewLightDark
 @Composable
-private fun AppScaffoldPreview() = TestAgenticAISteupTheme(dynamicColor = false) {
-    AppScaffold(
-        topBar = { AppTopBar(title = "Screen title") },
-        floatingActionButton = {
-            FloatingActionButton(onClick = {}) { Icon(AppIcons.Add, contentDescription = "Add") }
-        },
-    ) { innerPadding ->
-        Text(text = "Content", modifier = Modifier.padding(innerPadding).padding(AppTheme.spacing.lg))
+private fun AppScaffoldPreview() =
+    TestAgenticAISteupTheme(dynamicColor = false) {
+        AppScaffold(
+            topBar = { AppTopBar(title = "Screen title") },
+            floatingActionButton = {
+                FloatingActionButton(onClick = {}) { Icon(AppIcons.Add, contentDescription = "Add") }
+            },
+        ) { innerPadding ->
+            Text(text = "Content", modifier = Modifier.padding(innerPadding).padding(AppTheme.spacing.lg))
+        }
     }
-}

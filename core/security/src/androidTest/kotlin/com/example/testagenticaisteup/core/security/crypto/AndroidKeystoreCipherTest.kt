@@ -11,7 +11,6 @@ import java.security.GeneralSecurityException
 /** Runs against the real Android Keystore — requires a device/emulator. */
 @RunWith(AndroidJUnit4::class)
 class AndroidKeystoreCipherTest {
-
     private val cipher = AndroidKeystoreCipher()
     private val plain = "access-token-value".encodeToByteArray()
 

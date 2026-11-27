@@ -63,17 +63,18 @@ fun AppTextField(
 @PreviewLightDark
 @PreviewFontScale
 @Composable
-private fun AppTextFieldPreview() = TestAgenticAISteupTheme(dynamicColor = false) {
-    Column(verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.sm)) {
-        AppTextField(value = "", onValueChange = {}, label = "Email", placeholder = "name@example.com")
-        AppTextField(
-            value = "Jane",
-            onValueChange = {},
-            label = "Name",
-            supportingText = "As shown on your profile",
-            leadingIcon = { Icon(AppIcons.Person, contentDescription = null) },
-        )
-        AppTextField(value = "bad@", onValueChange = {}, label = "Email", error = "Enter a valid email")
-        AppTextField(value = "Disabled", onValueChange = {}, label = "Disabled", enabled = false)
+private fun AppTextFieldPreview() =
+    TestAgenticAISteupTheme(dynamicColor = false) {
+        Column(verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.sm)) {
+            AppTextField(value = "", onValueChange = {}, label = "Email", placeholder = "name@example.com")
+            AppTextField(
+                value = "Jane",
+                onValueChange = {},
+                label = "Name",
+                supportingText = "As shown on your profile",
+                leadingIcon = { Icon(AppIcons.Person, contentDescription = null) },
+            )
+            AppTextField(value = "bad@", onValueChange = {}, label = "Email", error = "Enter a valid email")
+            AppTextField(value = "Disabled", onValueChange = {}, label = "Disabled", enabled = false)
+        }
     }
-}

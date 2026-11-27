@@ -30,15 +30,16 @@ fun AppDivider(
 
 @PreviewLightDark
 @Composable
-private fun AppDividerPreview() = TestAgenticAISteupTheme(dynamicColor = false) {
-    Column {
-        Text("Above")
-        AppDivider()
-        Text("Below")
-        Row(Modifier.height(AppTheme.spacing.xl)) {
-            Text("Left")
-            AppDivider(orientation = AppDividerOrientation.Vertical)
-            Text("Right")
+private fun AppDividerPreview() =
+    TestAgenticAISteupTheme(dynamicColor = false) {
+        Column {
+            Text("Above")
+            AppDivider()
+            Text("Below")
+            Row(Modifier.height(AppTheme.spacing.xl)) {
+                Text("Left")
+                AppDivider(orientation = AppDividerOrientation.Vertical)
+                Text("Right")
+            }
         }
     }
-}

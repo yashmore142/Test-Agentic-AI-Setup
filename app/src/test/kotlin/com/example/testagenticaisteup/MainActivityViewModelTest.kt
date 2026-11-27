@@ -14,19 +14,22 @@ import org.junit.Rule
 import org.junit.Test
 
 class MainActivityViewModelTest {
-
     @get:Rule val mainDispatcherRule = MainDispatcherRule()
 
     @Test
-    fun `given logged in with dark theme then emits success`() = runTest {
-        val sessionManager = SessionManager(FakeTokenStorage(AuthTokens("a", "r")), backgroundScope)
-        val viewModel = MainActivityViewModel(
-            sessionManager,
-            ObserveThemeModeUseCase(FakeUserPreferencesRepository(ThemeMode.DARK)),
-        )
+    fun `given logged in with dark theme then emits success`() =
+        runTest {
+            val sessionManager = SessionManager(FakeTokenStorage(AuthTokens("a", "r")), backgroundScope)
+            val viewModel =
+                MainActivityViewModel(
+                    sessionManager,
+                    ObserveThemeModeUseCase(FakeUserPreferencesRepository(ThemeMode.DARK)),
+                )
 
-        viewModel.uiState.test {
-            assertThat(awaitItem()).isEqualTo(MainActivityUiState.Success(isLoggedIn = true, themeMode = ThemeMode.DARK))
+            viewModel.uiState.test {
+                assertThat(
+                    awaitItem(),
+                ).isEqualTo(MainActivityUiState.Success(isLoggedIn = true, themeMode = ThemeMode.DARK))
+            }
         }
-    }
 }

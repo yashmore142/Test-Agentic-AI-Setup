@@ -19,7 +19,6 @@ import org.robolectric.RobolectricTestRunner
 
 @RunWith(RobolectricTestRunner::class)
 class AppSelectionControlsTest {
-
     @get:Rule
     val composeRule = createComposeRule()
 

@@ -52,7 +52,8 @@ robolectric = "4.18.1"
 spotless = "8.12.0"
 ktlint = "1.8.0"
 detekt = "1.23.8"
-composeRules = "0.6.8"
+composeRules = "0.6.8"            # ktlint flavour (ktlint 1.8)
+composeRulesDetekt = "0.4.27"     # detekt flavour for Detekt 1.23.x (0.5+ targets Detekt 2.0 alpha)
 
 [libraries]
 # AndroidX core
@@ -140,7 +141,7 @@ robolectric = { group = "org.robolectric", name = "robolectric", version.ref = "
 
 # Quality (used by build-logic / detekt config)
 detekt-formatting = { group = "io.gitlab.arturbosch.detekt", name = "detekt-formatting", version.ref = "detekt" }
-compose-rules-detekt = { group = "io.nlopez.compose.rules", name = "detekt", version.ref = "composeRules" }
+compose-rules-detekt = { group = "io.nlopez.compose.rules", name = "detekt", version.ref = "composeRulesDetekt" }
 compose-rules-ktlint = { group = "io.nlopez.compose.rules", name = "ktlint", version.ref = "composeRules" }
 
 # Build-logic (convention plugins) — compileOnly

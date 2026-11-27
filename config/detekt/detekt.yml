@@ -1,0 +1,85 @@
+# Detekt config — merged on top of the default config (buildUponDefaultConfig = true).
+config:
+  validation: true
+  warningsAsErrors: false
+
+complexity:
+  CyclomaticComplexMethod:
+    ignoreSimpleWhenEntries: true # exhaustive enum → resource mappings
+  LongParameterList:
+    functionThreshold: 8
+    constructorThreshold: 10
+    ignoreDefaultParameters: true
+    ignoreAnnotated: ['Composable']
+  LongMethod:
+    ignoreAnnotated: ['Composable']
+  TooManyFunctions:
+    ignoreAnnotatedFunctions: ['Preview', 'PreviewLightDark', 'PreviewFontScale']
+
+naming:
+  FunctionNaming:
+    ignoreAnnotated: ['Composable', 'Test']
+  TopLevelPropertyNaming:
+    constantPattern: '[A-Z][A-Za-z0-9_]*'
+  MatchingDeclarationName:
+    active: false
+
+style:
+  MagicNumber:
+    ignorePropertyDeclaration: true
+    ignoreCompanionObjectPropertyDeclaration: true
+    ignoreAnnotated: ['Composable', 'Preview', 'PreviewLightDark', 'PreviewFontScale']
+    excludes: ['**/test/**', '**/androidTest/**', '**/theme/**', '**/designsystem/**']
+  UnusedPrivateMember:
+    ignoreAnnotated: ['Preview', 'PreviewLightDark', 'PreviewFontScale']
+  ForbiddenComment:
+    active: false
+  ReturnCount:
+    max: 4
+  ForbiddenImport:
+    active: true
+    imports:
+      - value: 'kotlinx.coroutines.GlobalScope'
+        reason: 'Use viewModelScope or @ApplicationScope.'
+      - value: 'androidx.security.crypto.*'
+        reason: 'Deprecated. Use core:security TokenStorage (Android Keystore).'
+      - value: 'androidx.compose.runtime.collectAsState'
+        reason: 'Use collectAsStateWithLifecycle().'
+
+exceptions:
+  TooGenericExceptionCaught:
+    excludes: ['**/test/**']
+  SwallowedException:
+    active: false
+
+# Compose rules (io.nlopez.compose.rules:detekt)
+Compose:
+  ComposableNaming:
+    active: true
+  ModifierMissing:
+    active: true
+  ModifierNotUsedAtRoot:
+    active: true
+  ModifierWithoutDefault:
+    active: true
+  ModifierReused:
+    active: true
+  MutableParams:
+    active: true
+  RememberMissing:
+    active: true
+  ViewModelForwarding:
+    active: true
+  ViewModelInjection:
+    active: true
+  PreviewPublic:
+    active: true
+  UnstableCollections:
+    active: true
+  CompositionLocalAllowlist:
+    active: true
+    allowedCompositionLocals: LocalSpacing,LocalElevation,LocalExtendedColors
+
+performance:
+  SpreadOperator:
+    active: false # stringResource(id, *args) / getString(id, *args) need it

@@ -17,8 +17,11 @@ import com.example.testagenticaisteup.core.designsystem.theme.TestAgenticAISteup
 @Immutable
 sealed interface ContentState<out T> {
     data object Loading : ContentState<Nothing>
+
     data class Error(val message: UiText) : ContentState<Nothing>
+
     data object Empty : ContentState<Nothing>
+
     data class Success<out T>(val data: T) : ContentState<T>
 }
 
@@ -58,27 +61,31 @@ fun <T> StatefulContent(
 
 @PreviewLightDark
 @Composable
-private fun StatefulContentSuccessPreview() = TestAgenticAISteupTheme(dynamicColor = false) {
-    StatefulContent(state = ContentState.Success("Loaded data"), onRetry = {}) { Text(it) }
-}
+private fun StatefulContentSuccessPreview() =
+    TestAgenticAISteupTheme(dynamicColor = false) {
+        StatefulContent(state = ContentState.Success("Loaded data"), onRetry = {}) { Text(it) }
+    }
 
 @PreviewLightDark
 @Composable
-private fun StatefulContentLoadingPreview() = TestAgenticAISteupTheme(dynamicColor = false) {
-    StatefulContent<String>(state = ContentState.Loading, onRetry = {}) { Text(it) }
-}
+private fun StatefulContentLoadingPreview() =
+    TestAgenticAISteupTheme(dynamicColor = false) {
+        StatefulContent<String>(state = ContentState.Loading, onRetry = {}) { Text(it) }
+    }
 
 @PreviewLightDark
 @Composable
-private fun StatefulContentErrorPreview() = TestAgenticAISteupTheme(dynamicColor = false) {
-    StatefulContent<String>(
-        state = ContentState.Error(UiText.StringResource(R.string.error_server)),
-        onRetry = {},
-    ) { Text(it) }
-}
+private fun StatefulContentErrorPreview() =
+    TestAgenticAISteupTheme(dynamicColor = false) {
+        StatefulContent<String>(
+            state = ContentState.Error(UiText.StringResource(R.string.error_server)),
+            onRetry = {},
+        ) { Text(it) }
+    }
 
 @PreviewLightDark
 @Composable
-private fun StatefulContentEmptyPreview() = TestAgenticAISteupTheme(dynamicColor = false) {
-    StatefulContent<String>(state = ContentState.Empty, onRetry = {}) { Text(it) }
-}
+private fun StatefulContentEmptyPreview() =
+    TestAgenticAISteupTheme(dynamicColor = false) {
+        StatefulContent<String>(state = ContentState.Empty, onRetry = {}) { Text(it) }
+    }

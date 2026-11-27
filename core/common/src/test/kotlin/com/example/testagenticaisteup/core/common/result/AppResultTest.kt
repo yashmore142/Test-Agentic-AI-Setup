@@ -4,7 +4,6 @@ import com.google.common.truth.Truth.assertThat
 import org.junit.Test
 
 class AppResultTest {
-
     @Test
     fun `given success when map then transforms data`() {
         val result: AppResult<Int, DataError> = AppResult.Success(2)

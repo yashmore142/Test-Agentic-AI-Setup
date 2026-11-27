@@ -37,9 +37,10 @@ fun AppDialog(
             )
         },
         modifier = modifier,
-        dismissButton = dismissText?.let {
-            { AppButton(text = it, onClick = onDismiss, variant = AppButtonVariant.Text) }
-        },
+        dismissButton =
+            dismissText?.let {
+                { AppButton(text = it, onClick = onDismiss, variant = AppButtonVariant.Text) }
+            },
         icon = icon?.let { { Icon(it, contentDescription = null) } },
         title = { Text(title) },
         text = { Text(text) },
@@ -49,15 +50,16 @@ fun AppDialog(
 @PreviewLightDark
 @PreviewFontScale
 @Composable
-private fun AppDialogPreview() = TestAgenticAISteupTheme(dynamicColor = false) {
-    AppDialog(
-        title = "Delete item?",
-        text = "This action cannot be undone.",
-        confirmText = "Delete",
-        onConfirm = {},
-        onDismiss = {},
-        dismissText = "Cancel",
-        icon = AppIcons.Info,
-        isDestructive = true,
-    )
-}
+private fun AppDialogPreview() =
+    TestAgenticAISteupTheme(dynamicColor = false) {
+        AppDialog(
+            title = "Delete item?",
+            text = "This action cannot be undone.",
+            confirmText = "Delete",
+            onConfirm = {},
+            onDismiss = {},
+            dismissText = "Cancel",
+            icon = AppIcons.Info,
+            isDestructive = true,
+        )
+    }

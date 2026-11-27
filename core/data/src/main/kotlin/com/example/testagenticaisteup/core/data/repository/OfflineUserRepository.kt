@@ -17,19 +17,22 @@ import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
 /** Room is the single source of truth for the current user. Main-safe. */
-internal class OfflineUserRepository @Inject constructor(
-    private val userDao: UserDao,
-    @IoDispatcher private val ioDispatcher: CoroutineDispatcher,
-) : UserRepository {
+internal class OfflineUserRepository
+    @Inject
+    constructor(
+        private val userDao: UserDao,
+        @IoDispatcher private val ioDispatcher: CoroutineDispatcher,
+    ) : UserRepository {
+        override fun observeCurrentUser(): Flow<User?> =
+            userDao.observeCurrentUser().map { it?.toDomain() }.flowOn(ioDispatcher)
 
-    override fun observeCurrentUser(): Flow<User?> =
-        userDao.observeCurrentUser().map { it?.toDomain() }.flowOn(ioDispatcher)
+        override suspend fun saveUser(user: User): EmptyResult<DataError.Local> =
+            withContext(ioDispatcher) {
+                safeDbCall { userDao.upsert(user.toEntity()) }
+            }
 
-    override suspend fun saveUser(user: User): EmptyResult<DataError.Local> = withContext(ioDispatcher) {
-        safeDbCall { userDao.upsert(user.toEntity()) }
+        override suspend fun clear(): EmptyResult<DataError.Local> =
+            withContext(ioDispatcher) {
+                safeDbCall { userDao.deleteAll() }
+            }
     }
-
-    override suspend fun clear(): EmptyResult<DataError.Local> = withContext(ioDispatcher) {
-        safeDbCall { userDao.deleteAll() }
-    }
-}

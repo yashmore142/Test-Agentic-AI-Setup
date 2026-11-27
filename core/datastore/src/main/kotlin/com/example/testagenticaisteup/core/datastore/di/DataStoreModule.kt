@@ -28,8 +28,9 @@ internal object DataStoreModule {
         @ApplicationContext context: Context,
         @ApplicationScope scope: CoroutineScope,
         @IoDispatcher ioDispatcher: CoroutineDispatcher,
-    ): DataStore<Preferences> = PreferenceDataStoreFactory.create(
-        scope = scope + ioDispatcher,
-        produceFile = { context.preferencesDataStoreFile(USER_PREFERENCES_FILE) },
-    )
+    ): DataStore<Preferences> =
+        PreferenceDataStoreFactory.create(
+            scope = scope + ioDispatcher,
+            produceFile = { context.preferencesDataStoreFile(USER_PREFERENCES_FILE) },
+        )
 }

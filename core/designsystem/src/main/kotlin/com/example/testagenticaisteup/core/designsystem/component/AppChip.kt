@@ -31,9 +31,10 @@ fun AppChip(
         label = { Text(label) },
         modifier = modifier,
         enabled = enabled,
-        leadingIcon = leadingIcon?.let {
-            { Icon(it, contentDescription = null, modifier = Modifier.size(AssistChipDefaults.IconSize)) }
-        },
+        leadingIcon =
+            leadingIcon?.let {
+                { Icon(it, contentDescription = null, modifier = Modifier.size(AssistChipDefaults.IconSize)) }
+            },
     )
 }
 
@@ -54,18 +55,20 @@ fun AppFilterChip(
         label = { Text(label) },
         modifier = modifier,
         enabled = enabled,
-        leadingIcon = icon?.let {
-            { Icon(it, contentDescription = null, modifier = Modifier.size(FilterChipDefaults.IconSize)) }
-        },
+        leadingIcon =
+            icon?.let {
+                { Icon(it, contentDescription = null, modifier = Modifier.size(FilterChipDefaults.IconSize)) }
+            },
     )
 }
 
 @PreviewLightDark
 @Composable
-private fun AppChipPreview() = TestAgenticAISteupTheme(dynamicColor = false) {
-    Row(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.sm)) {
-        AppChip(label = "Assist", onClick = {}, leadingIcon = AppIcons.Add)
-        AppFilterChip(label = "Selected", selected = true, onClick = {})
-        AppFilterChip(label = "Unselected", selected = false, onClick = {})
+private fun AppChipPreview() =
+    TestAgenticAISteupTheme(dynamicColor = false) {
+        Row(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.sm)) {
+            AppChip(label = "Assist", onClick = {}, leadingIcon = AppIcons.Add)
+            AppFilterChip(label = "Selected", selected = true, onClick = {})
+            AppFilterChip(label = "Unselected", selected = false, onClick = {})
+        }
     }
-}

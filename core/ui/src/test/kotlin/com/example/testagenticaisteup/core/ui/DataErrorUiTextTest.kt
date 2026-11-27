@@ -5,7 +5,6 @@ import com.google.common.truth.Truth.assertThat
 import org.junit.Test
 
 class DataErrorUiTextTest {
-
     private val allErrors: List<DataError> = DataError.Network.entries + DataError.Local.entries
 
     @Test

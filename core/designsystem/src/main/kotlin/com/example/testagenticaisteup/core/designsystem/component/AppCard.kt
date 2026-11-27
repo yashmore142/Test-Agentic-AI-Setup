@@ -39,39 +39,45 @@ fun AppCard(
     }
     val elevated = CardDefaults.elevatedCardElevation(defaultElevation = AppTheme.elevation.low)
     when (variant) {
-        AppCardVariant.Filled ->
+        AppCardVariant.Filled -> {
             if (onClick != null) {
                 Card(onClick = onClick, modifier = modifier, content = inner)
             } else {
                 Card(modifier = modifier, content = inner)
             }
-        AppCardVariant.Elevated ->
+        }
+
+        AppCardVariant.Elevated -> {
             if (onClick != null) {
                 ElevatedCard(onClick = onClick, modifier = modifier, elevation = elevated, content = inner)
             } else {
                 ElevatedCard(modifier = modifier, elevation = elevated, content = inner)
             }
-        AppCardVariant.Outlined ->
+        }
+
+        AppCardVariant.Outlined -> {
             if (onClick != null) {
                 OutlinedCard(onClick = onClick, modifier = modifier, content = inner)
             } else {
                 OutlinedCard(modifier = modifier, content = inner)
             }
+        }
     }
 }
 
 @PreviewLightDark
 @Composable
-private fun AppCardPreview() = TestAgenticAISteupTheme(dynamicColor = false) {
-    Column(
-        modifier = Modifier.padding(AppTheme.spacing.lg),
-        verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.md),
-    ) {
-        AppCardVariant.entries.forEach { variant ->
-            AppCard(modifier = Modifier.fillMaxWidth(), variant = variant, onClick = {}) {
-                Text(text = "${variant.name} card", style = MaterialTheme.typography.titleMedium)
-                Text(text = "Supporting text", style = MaterialTheme.typography.bodyMedium)
+private fun AppCardPreview() =
+    TestAgenticAISteupTheme(dynamicColor = false) {
+        Column(
+            modifier = Modifier.padding(AppTheme.spacing.lg),
+            verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.md),
+        ) {
+            AppCardVariant.entries.forEach { variant ->
+                AppCard(modifier = Modifier.fillMaxWidth(), variant = variant, onClick = {}) {
+                    Text(text = "${variant.name} card", style = MaterialTheme.typography.titleMedium)
+                    Text(text = "Supporting text", style = MaterialTheme.typography.bodyMedium)
+                }
             }
         }
     }
-}

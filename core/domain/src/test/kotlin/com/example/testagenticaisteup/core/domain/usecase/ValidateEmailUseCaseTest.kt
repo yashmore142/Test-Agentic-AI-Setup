@@ -6,7 +6,6 @@ import com.google.common.truth.Truth.assertThat
 import org.junit.Test
 
 class ValidateEmailUseCaseTest {
-
     private val validateEmail = ValidateEmailUseCase()
 
     @Test

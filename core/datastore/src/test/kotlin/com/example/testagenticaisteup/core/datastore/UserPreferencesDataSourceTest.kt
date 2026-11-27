@@ -12,28 +12,30 @@ import org.junit.rules.TemporaryFolder
 import java.io.File
 
 class UserPreferencesDataSourceTest {
-
     @get:Rule val tmpFolder: TemporaryFolder = TemporaryFolder.builder().assureDeletion().build()
 
-    private fun TestScope.dataSource() = UserPreferencesDataSource(
-        PreferenceDataStoreFactory.create(
-            scope = backgroundScope,
-            produceFile = { File(tmpFolder.root, "user_preferences.preferences_pb") },
-        ),
-    )
+    private fun TestScope.dataSource() =
+        UserPreferencesDataSource(
+            PreferenceDataStoreFactory.create(
+                scope = backgroundScope,
+                produceFile = { File(tmpFolder.root, "user_preferences.preferences_pb") },
+            ),
+        )
 
     @Test
-    fun `given nothing stored when observing then defaults to SYSTEM`() = runTest {
-        dataSource().themeMode.test { assertThat(awaitItem()).isEqualTo(ThemeMode.SYSTEM) }
-    }
-
-    @Test
-    fun `given dark set when observing then emits DARK`() = runTest {
-        val dataSource = dataSource()
-        dataSource.themeMode.test {
-            assertThat(awaitItem()).isEqualTo(ThemeMode.SYSTEM)
-            dataSource.setThemeMode(ThemeMode.DARK)
-            assertThat(awaitItem()).isEqualTo(ThemeMode.DARK)
+    fun `given nothing stored when observing then defaults to SYSTEM`() =
+        runTest {
+            dataSource().themeMode.test { assertThat(awaitItem()).isEqualTo(ThemeMode.SYSTEM) }
         }
-    }
+
+    @Test
+    fun `given dark set when observing then emits DARK`() =
+        runTest {
+            val dataSource = dataSource()
+            dataSource.themeMode.test {
+                assertThat(awaitItem()).isEqualTo(ThemeMode.SYSTEM)
+                dataSource.setThemeMode(ThemeMode.DARK)
+                assertThat(awaitItem()).isEqualTo(ThemeMode.DARK)
+            }
+        }
 }
