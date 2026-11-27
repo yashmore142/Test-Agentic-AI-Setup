@@ -1,3 +1,7 @@
 <resources>
     <string name="app_name">Test Agentic AI steup</string>
+    <string name="destination_home">Home</string>
+    <string name="auth_placeholder_title">Sign in</string>
+    <string name="auth_placeholder_message">Authentication isn\'t implemented yet. Continue to explore the app.</string>
+    <string name="auth_placeholder_continue">Continue</string>
 </resources>

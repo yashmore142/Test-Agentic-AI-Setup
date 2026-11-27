@@ -1,0 +1,6 @@
+<resources>
+    <string name="home_title">Home</string>
+    <string name="home_empty_title">No articles yet</string>
+    <string name="home_empty_message">Pull down to check for new articles.</string>
+    <string name="home_article_by">By %1$s</string>
+</resources>
