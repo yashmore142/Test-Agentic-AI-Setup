@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- DataError messages (DataError.asUiText) -->
+    <string name="error_no_internet">No internet connection. Check your connection and try again.</string>
+    <string name="error_request_timeout">The request timed out. Please try again.</string>
+    <string name="error_unauthorized">Your session has expired. Please sign in again.</string>
+    <string name="error_forbidden">You don\'t have permission to do that.</string>
+    <string name="error_not_found">We couldn\'t find what you were looking for.</string>
+    <string name="error_conflict">This item was changed elsewhere. Refresh and try again.</string>
+    <string name="error_too_many_requests">Too many requests. Please wait a moment and try again.</string>
+    <string name="error_server">Something went wrong on our side. Please try again later.</string>
+    <string name="error_serialization">We received unexpected data. Please try again later.</string>
+    <string name="error_disk_full">Your device storage is full. Free up some space and try again.</string>
+    <string name="error_local_not_found">This item is no longer available on this device.</string>
+    <string name="error_unknown">An unexpected error occurred. Please try again.</string>
+
+    <!-- State components -->
+    <string name="ui_error_title">Something went wrong</string>
+    <string name="ui_retry">Retry</string>
+    <string name="ui_empty_title">Nothing here yet</string>
+    <string name="ui_offline_banner">You\'re offline. Showing saved content.</string>
+    <string name="ui_paging_end">You\'ve reached the end</string>
+</resources>

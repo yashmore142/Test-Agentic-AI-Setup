@@ -36,9 +36,11 @@ Things we learned the hard way while building this app. **Loaded into every Clau
 ## Architecture & DI
 
 ## Compose UI
+- **2026-11-27 — Experimental M3 types in a public signature leak opt-in.** `AppTopBar(scrollBehavior: TopAppBarScrollBehavior?)` forced every caller to opt in to `ExperimentalMaterial3Api` (`@OptIn` on the function doesn't help) → keep experimental types out of default APIs: plain overload + separate `@ExperimentalMaterial3Api` overload. (`core/designsystem/.../component/AppTopBar.kt`)
 
 ## Data, Network & Security
 
 ## Testing
+- **2026-11-27 — `createComposeRule()` is deprecated (Compose 1.12).** Use `androidx.compose.ui.test.junit4.v2.createComposeRule` (StandardTestDispatcher; advance/idle explicitly). On JVM use `RobolectricTestRunner` — `androidx.test.ext:junit` is not on the unit-test classpath. (`core/*/src/test`)
 
 ## Tooling & Workflow
