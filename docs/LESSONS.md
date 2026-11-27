@@ -21,6 +21,13 @@ Things we learned the hard way while building this app. **Loaded into every Clau
 ---
 
 ## Build & Gradle
+- **2026-11-27 — Kotlin 2.2 can't consume libs built on Kotlin 2.4.** Latest kotlinx-serialization (1.11+) and Coil (3.5+)
+  pull stdlib/metadata ≥2.3.20/2.4 → pick the newest version whose `kotlin-stdlib` requirement is ≤ 2.3.x (check the
+  artifact's `.module` file) until Kotlin is upgraded. (`gradle/libs.versions.toml`)
+- **2026-11-27 — Compose BOM ↔ compileSdk minor.** BOM 2026.11.01 (Compose 1.13) needs compileSdk **37.1**; with only
+  `android-37.0` installed, stay on BOM 2026.09.00 or set `compileSdkMinor = 1` and install the platform.
+- **2026-11-27 — No type-safe project accessors here.** Root project name has spaces → `TYPESAFE_PROJECT_ACCESSORS`
+  fails; use `project(":core:x")`.
 <!-- e.g. - **2026-11-27 — KSP must match Kotlin.** Hilt failed with "unsupported metadata" → KSP 2.1 with Kotlin 2.2 → always pick the KSP release whose prefix equals the Kotlin version. (`gradle/libs.versions.toml`) -->
 
 ## Architecture & DI

@@ -22,3 +22,5 @@ local.properties
 
 # backups from kit install
 *.bak
+build/
+.kotlin/
