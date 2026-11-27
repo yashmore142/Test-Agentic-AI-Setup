@@ -36,7 +36,7 @@ One Hilt module per concern, in a `di/` package of the Gradle module that owns t
 
 | Hilt module | Gradle module | Contents |
 |-------------|---------------|----------|
-| `DispatchersModule` | `core:common` (android part) | `@IoDispatcher`, `@DefaultDispatcher`, `@MainDispatcher`, `@ApplicationScope CoroutineScope` |
+| `DispatchersModule` | `core:data` (`core:common` is pure Kotlin) | `@IoDispatcher`, `@DefaultDispatcher`, `@MainDispatcher`, `@ApplicationScope CoroutineScope` |
 | `NetworkModule` | `core:network` | `Json`, `@PublicClient` / `@AuthenticatedClient` `OkHttpClient` + matching `Retrofit`s |
 | `DatabaseModule` | `core:database` | `TestAgenticAISteupDatabase`, every DAO |
 | `DataStoreModule` | `core:datastore` | `DataStore<Preferences>` for user preferences |

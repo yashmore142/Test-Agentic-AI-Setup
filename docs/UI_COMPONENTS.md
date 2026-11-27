@@ -29,39 +29,42 @@ object AppTheme {
 
 ## 2. Component catalog
 
-### `core:designsystem` — atoms
+### `core:designsystem` — atoms (as built; package `<pkg>.core.designsystem.component`)
 | Component | Signature (essentials) | Notes |
 |-----------|------------------------|-------|
-| `AppButton` | `(text, onClick, modifier, variant = Primary, size = Medium, enabled, isLoading, leadingIcon)` | Variants: Primary (filled), Secondary (tonal), Outlined, Text, Destructive. Shows progress + disables when `isLoading` |
-| `AppIconButton` | `(icon, contentDescription, onClick, modifier, variant)` | 48 dp min target |
-| `AppTextField` | `(value, onValueChange, label, modifier, placeholder, error: String?, leadingIcon, trailingIcon, keyboardOptions, keyboardActions, singleLine, enabled)` | Error text below field, `semantics { error(...) }` |
-| `AppPasswordField` | `(value, onValueChange, label, modifier, error)` | Show/hide toggle with content description |
-| `AppSearchBar` | `(query, onQueryChange, onSearch, modifier, placeholder)` | Clear button |
-| `AppTopBar` | `(title, modifier, navigationIcon: (@Composable () -> Unit)?, actions, scrollBehavior)` | Small / center / large variants |
-| `AppScaffold` | `(modifier, topBar, bottomBar, snackbarHostState, floatingActionButton, content: (PaddingValues) -> Unit)` | Edge-to-edge insets handled |
-| `AppCard` | `(modifier, onClick?, content: ColumnScope.() -> Unit)` | Filled / elevated / outlined |
-| `AppListItem` | `(headline, modifier, supporting?, leading?, trailing?, onClick?)` | Wraps M3 `ListItem` |
+| `AppButton` | `(text, onClick, modifier, variant = Primary, size = Medium, enabled, isLoading, leadingIcon: ImageVector?)` | Variants Primary/Secondary/Outlined/Text/Destructive; sizes Small/Medium/Large; loading keeps label for a11y, announces "Loading" |
+| `AppIconButton` | `(icon, contentDescription, onClick, modifier, variant = Standard, enabled)` | Standard/Filled/Tonal/Outlined, 48 dp target |
+| `AppTextField` | `(value, onValueChange, label, modifier, placeholder, error: String?, supportingText, leadingIcon, trailingIcon, keyboardOptions, keyboardActions, singleLine, enabled, readOnly, visualTransformation)` | `semantics { error(...) }` |
+| `AppPasswordField` | `(value, onValueChange, label, modifier, error, placeholder, keyboardOptions, keyboardActions, enabled)` | Show/hide toggle with content description |
+| `AppSearchBar` | `(query, onQueryChange, onSearch: (String) -> Unit, modifier, placeholder, enabled)` | Clear button |
+| `AppTopBar` | `(title, modifier, variant = Small, navigationIcon, actions)` + `@ExperimentalMaterial3Api` overload with `scrollBehavior` | Small/CenterAligned/Large; title is a heading. `AppTopBarBackButton(onClick, modifier)` |
+| `AppScaffold` | `(modifier, topBar, bottomBar, snackbarHostState, floatingActionButton, contentWindowInsets, content: (PaddingValues) -> Unit)` | Edge-to-edge insets |
+| `AppCard` | `(modifier, variant = Filled, onClick?, contentPadding, content: ColumnScope.() -> Unit)` | Filled/Elevated/Outlined |
+| `AppListItem` | `(headline, modifier, supporting?, overline?, leading?, trailing?, onClick?)` | Merged row semantics |
 | `AppAsyncImage` | `(model, contentDescription, modifier, contentScale, placeholder, error)` | Coil 3, crossfade, shimmer placeholder |
-| `AppAvatar` | `(imageUrl?, name, modifier, size)` | Initials fallback |
-| `AppChip` / `AppFilterChip` | `(label, selected, onClick, modifier, leadingIcon)` | |
-| `AppSwitch`, `AppCheckbox`, `AppRadioButton` | `(checked/selected, onChange, label, modifier)` | Whole row toggleable (`Modifier.toggleable`, `Role`) |
-| `AppDialog` | `(title, text, confirmText, onConfirm, onDismiss, modifier, dismissText?)` | Wraps `AlertDialog` |
-| `AppBottomSheet` | `(onDismiss, modifier, sheetState, content)` | `ModalBottomSheet` |
-| `AppBadge`, `AppDivider` | | |
-| `AppLoadingIndicator` | `(modifier, size)` | |
-| `ShimmerBox` / `Modifier.shimmer(baseColor, highlightColor)` | (Modifier.Node, no `composed`) | Skeleton loading |
+| `AppAvatar` | `(imageUrl?, name, modifier, size = 40.dp)` | Initials fallback |
+| `AppChip` / `AppFilterChip` | `(label, onClick, modifier, leadingIcon, enabled)` / `(label, selected, onClick, modifier, leadingIcon, enabled)` | |
+| `AppSwitch`, `AppCheckbox`, `AppRadioButton` | `(checked/selected, onCheckedChange/onClick, label, modifier, enabled)` | Whole row toggleable with `Role` |
+| `AppDialog` | `(title, text, confirmText, onConfirm, onDismiss, modifier, dismissText?, icon?, isDestructive)` | Wraps `AlertDialog` |
+| `AppBottomSheet` | `(onDismiss, modifier, sheetState, content: ColumnScope.() -> Unit)` | `ModalBottomSheet` |
+| `AppBadge`, `AppDivider` | `(modifier, count?, maxCount = 99)`, `(modifier, orientation)` | |
+| `AppLoadingIndicator` | `(modifier, size = 40.dp)` | Announced as "Loading" |
+| `ShimmerBox` / `Modifier.shimmer(baseColor, highlightColor)` | `(modifier, shape)` | `Modifier.Node` (no `composed`) |
 
-### `core:ui` — composite & state components
+Theme (`<pkg>.core.designsystem.theme`): `TestAgenticAISteupTheme(darkTheme, dynamicColor, content)`, `AppTheme.spacing / elevation / extendedColors`,
+`AppTypography`, `AppShapes`. Icons: `<pkg>.core.designsystem.icon.AppIcons`.
+
+### `core:ui` — composite & state components (package `<pkg>.core.ui`)
 | Component | Purpose |
 |-----------|---------|
-| `LoadingContent(modifier)` | Full-screen centered loader |
-| `ErrorContent(message: UiText, onRetry, modifier)` | Illustration + message + retry button |
-| `EmptyContent(title, message, modifier, icon, action?)` | Empty state |
+| `LoadingContent(modifier)` | Centered loader — pass `Modifier.fillMaxSize()` (reusable components never fill by themselves) |
+| `ErrorContent(message: UiText, onRetry: (() -> Unit)?, modifier, title)` | Icon + message + retry (hidden when `onRetry == null`) |
+| `EmptyContent(title, message: String?, modifier, icon, action?)` | Empty state |
 | `OfflineBanner(isOffline, modifier)` | Animated top banner |
-| `StatefulContent(state, onRetry, loading, empty, content)` | Switches Loading/Error/Empty/Content |
-| `PagingFooter(loadState, onRetry)` | For Paging 3 lists |
-| `ObserveAsEvents(flow) { }` | Lifecycle-safe one-off events |
-| `UiText` | Resource or dynamic string |
+| `StatefulContent(state: ContentState<T>, onRetry, modifier, loading, error, empty, content)` | Switches Loading/Error/Empty/Success |
+| `PagingFooter(loadState: PagingFooterState, onRetry, modifier)` | List footer (no Paging 3 dependency) |
+| `ObserveAsEvents(flow, key1) { }` | Lifecycle-safe one-off events |
+| `UiText`, `DataError.asUiText()` | Resource or dynamic string; every `DataError` has an `error_*` string |
 
 ## 3. Rules for writing a component
 

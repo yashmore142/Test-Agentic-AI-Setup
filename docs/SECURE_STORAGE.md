@@ -27,7 +27,7 @@ OkHttp @AuthenticatedClient
 ## 2. `core:security` module layout
 
 ```
-core/security/src/main/java/<pkg>/core/security/
+core/security/src/main/kotlin/<pkg>/core/security/
 ├── crypto/TokenCipher.kt            # interface: encrypt/decrypt/reset
 ├── crypto/AndroidKeystoreCipher.kt  # AES/GCM key in AndroidKeyStore
 ├── token/AuthTokens.kt              # @Serializable data class

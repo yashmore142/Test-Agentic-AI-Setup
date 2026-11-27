@@ -7,6 +7,14 @@
 | Instrumented | `src/androidTest` | Compose UI test, Hilt testing, Room in-memory | DAOs, navigation, end-to-end flows |
 | Screenshot (optional) | `src/test` | Roborazzi | Visual regression of design-system + screens |
 
+## Setup notes (this project)
+- Compose UI tests on the JVM: `@RunWith(RobolectricTestRunner::class)` + `androidx.compose.ui.test.junit4.v2.createComposeRule`
+  (the old `createComposeRule` is deprecated). Each module with Robolectric tests has `src/test/resources/robolectric.properties`
+  with `sdk=36`.
+- Network tests: `mockwebserver3.MockWebServer` (OkHttp 5) — see `TokenAuthenticatorTest`, `DefaultArticleRepositoryTest`.
+- Fakes in `core:testing`: `FakeTokenStorage`, `FakeTokenCipher`, `FakeUserRepository`, `FakeUserPreferencesRepository`, `testUser()`.
+- Test reports are under `~/.gradle/project-builds/TestAgenticAIsteup/<module>/reports/tests/` (see `LESSONS.md`).
+
 ## Rules
 - Every ViewModel: test initial state, each `UiAction`, success + error paths, and emitted effects (Turbine).
 - Every repository: test mapping, error → `DataError` mapping, and offline-first behaviour with fakes.

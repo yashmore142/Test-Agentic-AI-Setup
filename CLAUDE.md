@@ -5,9 +5,13 @@ Unidirectional Data Flow (MVVM + MVI-style state). This file is loaded into ever
 Code session — keep it short and authoritative. Details live in `docs/`.
 
 ## Project facts
-- Package / namespace: `com.example.testtestagenticaisteupsteup`
+- Package / namespace: `com.example.testagenticaisteup` (modules: `<pkg>.core.<name>`, `<pkg>.feature.<name>`; sources in `src/main/kotlin`)
 - Build: Gradle Kotlin DSL, version catalog at `gradle/libs.versions.toml`
-- AGP 9.x (built-in Kotlin — do NOT apply `org.jetbrains.kotlin.android`), Kotlin 2.2.x
+- AGP 9.4.1 (built-in Kotlin — do NOT apply `org.jetbrains.kotlin.android`), Kotlin 2.2.21, KSP 2.3.14, Hilt 2.60.1
+- Multi-module: `app`, `core:{common,model,domain,data,network,database,datastore,security,designsystem,ui,testing}`,
+  `feature:home`. Convention plugins in `build-logic/` (`testagenticaisteup.android.feature` etc.)
+- **Build outputs live in `~/.gradle/project-builds/TestAgenticAIsteup/`** (not `./build`) while the project path
+  contains a comma — see `docs/LESSONS.md`
 - compileSdk/targetSdk 37, minSdk 24, Java 11 bytecode
 - R8 keep rules live in `<module>/src/main/keepRules/*.keep`
 
@@ -39,8 +43,12 @@ auth, tokens, or anything sensitive), `docs/TESTING.md` (before writing tests).
 ./gradlew :feature:<name>:testDebugUnitTest   # one module's tests
 ./gradlew connectedDebugAndroidTest     # instrumented/Compose UI tests (needs device)
 ./gradlew lintDebug                     # Android lint
-./gradlew spotlessApply                 # format (after /setup-architecture)
-./gradlew detekt                        # static analysis (after /setup-architecture)
+./gradlew spotlessApply                 # format (ktlint + compose rules)
+./gradlew detekt                        # static analysis (+ compose rules) — runs verifyQualityGuards first
+./gradlew verifyQualityGuards           # domain purity, no token access outside core:security, no security-crypto/kapt
+./gradlew :core:domain:test             # pure-Kotlin modules (core:common/model/domain) use `test`, not testDebugUnitTest
+# Full gate before "done":
+./gradlew spotlessApply detekt lintDebug testDebugUnitTest :core:common:test :core:model:test :core:domain:test assembleDebug
 ./gradlew dependencies --configuration debugRuntimeClasspath  # dependency tree
 ```
 

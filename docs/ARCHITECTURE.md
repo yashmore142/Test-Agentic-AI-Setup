@@ -20,11 +20,11 @@ TestAgenticAISteup/
 │   ├── database/             # Room database, DAOs, entities, migrations
 │   ├── datastore/            # Preferences / Proto DataStore
 │   ├── security/             # Android Keystore cipher, TokenStorage, SessionManager — see SECURE_STORAGE.md
-│   ├── navigation/           # Route contracts shared across features (if cross-feature nav needed)
+│   ├── navigation/           # (not created yet) route contracts shared across features, if ever needed
 │   └── testing/              # Test rules (MainDispatcherRule), fakes, test data builders
 └── feature/
     └── <name>/               # One module per feature
-        └── src/main/java/com/example/testagenticaisteup/feature/<name>/
+        └── src/main/kotlin/com/example/testagenticaisteup/feature/<name>/
             ├── domain/       # models, repository interfaces, use cases  (pure Kotlin)
             ├── data/         # repository impl, remote (API + DTO), local (DAO usage), mappers
             ├── presentation/ # Route, Screen, ViewModel, UiState, UiAction, UiEffect, components/
@@ -32,17 +32,29 @@ TestAgenticAISteup/
             └── di/           # Hilt module binding repo impl → interface
 ```
 
-> Until `/setup-architecture` is run, the project is a single `:app` module. Use the same
-> package structure (`com.example.testtestagenticaisteupsteup.feature.<name>.{domain,data,presentation}`) inside
-> `:app` so the code can be moved into modules later without changes.
+> Set up by `/setup-architecture` (2026-11-27). Package root `com.example.testagenticaisteup`; each module's
+> namespace is `<pkg>.core.<name>` / `<pkg>.feature.<name>`. `core:common`, `core:model`, `core:domain` are pure
+> Kotlin/JVM (`testagenticaisteup.jvm.library`); everything else is an Android library. Reference feature: `feature:home`.
+
+### Convention plugins (`build-logic/convention`)
+| Plugin id | Use for |
+|-----------|---------|
+| `testagenticaisteup.android.application` / `.application.compose` | `app` (SDKs, Java 11, BuildConfig, `HiltTestRunner`) |
+| `testagenticaisteup.android.library` / `.library.compose` | core Android modules (consumer keep rules from `src/main/keepRules/consumer.keep`) |
+| `testagenticaisteup.android.hilt` | Hilt via KSP (never kapt) |
+| `testagenticaisteup.android.room` | Room + KSP, schemas in `<module>/schemas` |
+| `testagenticaisteup.android.feature` | feature modules: library+compose+hilt+serialization, core deps, nav, test deps |
+| `testagenticaisteup.jvm.library` | pure Kotlin modules |
 
 ### Clean Architecture dependency graph
 ```
-app ─► feature:* ─► core:domain ─► core:model
- │         ├► core:designsystem, core:ui
- │         └► core:common
- ├► core:data ─► core:domain, core:network, core:database, core:datastore
- └► core:security ◄─ core:network (adds/refreshes auth tokens)
+app ─► feature:* ─► core:domain ─► core:model, core:common
+ │         ├► core:designsystem, core:ui ─► core:designsystem, core:common
+ │         ├► core:common
+ │         └► core:network (feature-private data layers: safeApiCall, @AuthenticatedClient Retrofit)
+ ├► core:data ─► core:domain, core:network, core:database, core:datastore, core:common
+ └► core:security ◄─ core:network (AuthInterceptor / TokenAuthenticator)
+core:testing ─► core:{common, model, domain, security}   (test-only: fakes, MainDispatcherRule, HiltTestRunner)
 ```
 Dependencies point **inward** to the domain. Feature-private repositories live in the feature's own `data/`
 package; repositories shared by several features live in `core:data` with interfaces in `core:domain`.
@@ -121,21 +133,26 @@ Screen split — **always two composables**:
 - User-facing errors are mapped to `UiText` (string resource wrapper) in the ViewModel.
 
 ## 5. Tech stack (versions in `gradle/libs.versions.toml`)
-| Concern | Choice |
-|---------|--------|
-| UI | Jetpack Compose + Material 3, Compose BOM |
-| DI | Dagger Hilt (KSP) + `hilt-navigation-compose` + `hilt-work` — see `DEPENDENCY_INJECTION.md` |
-| Secure storage | Android Keystore AES-256-GCM + dedicated DataStore; OkHttp `AuthInterceptor` + `TokenAuthenticator` — see `SECURE_STORAGE.md` |
-| Navigation | Navigation Compose with type-safe `@Serializable` routes |
-| Async | Kotlin Coroutines + Flow |
-| Network | Retrofit + OkHttp + kotlinx.serialization converter |
-| Local DB | Room (KSP) |
-| Key-value | DataStore Preferences |
-| Images | Coil 3 (compose) |
-| Logging | Timber (debug tree only in debug builds) |
-| Background | WorkManager + Hilt worker |
-| Tests | JUnit4, MockK, Turbine, Truth, kotlinx-coroutines-test, Compose UI test, Robolectric |
-| Quality | Spotless + ktlint, Detekt, Android Lint, LeakCanary (debug) |
+| Concern | Choice | Version |
+|---------|--------|---------|
+| Build | AGP (built-in Kotlin) / Kotlin / KSP / Gradle | 9.4.1 / 2.2.21 / 2.3.14 / 9.6.0 |
+| UI | Jetpack Compose + Material 3, Compose BOM | BOM 2026.09.00 (Compose 1.12, M3 1.5.0), adaptive 1.3.0 |
+| DI | Dagger Hilt (KSP) + androidx.hilt (navigation-compose, lifecycle-viewmodel-compose, work) | 2.60.1 / 1.4.0 |
+| Secure storage | Android Keystore AES-256-GCM + dedicated DataStore; `AuthInterceptor` + `TokenAuthenticator` | — see `SECURE_STORAGE.md` |
+| Navigation | Navigation Compose, type-safe `@Serializable` routes | 2.10.2 |
+| Async | Coroutines + Flow | 1.11.0 |
+| Network | Retrofit + OkHttp + kotlinx.serialization converter | 3.0.0 / 5.5.1 / serialization 1.10.0 |
+| Local DB | Room (KSP) | 2.8.5 |
+| Key-value | DataStore Preferences | 1.3.0 |
+| Images | Coil 3 (compose + okhttp) | 3.4.0 |
+| Lifecycle / Splash | lifecycle / core-splashscreen | 2.11.1 / 1.2.0 |
+| Logging | Timber (debug tree only in debug builds) | 5.0.1 |
+| Background | WorkManager + Hilt worker | 2.12.0 |
+| Tests | JUnit4, MockK, Turbine, Truth, coroutines-test, Compose UI test (v2 rule), Robolectric, MockWebServer3 | 4.13.2, 1.14.12, 1.2.1, 1.4.5, —, BOM, 4.18.1, 5.5.1 |
+| Quality | Spotless + ktlint (+compose rules), Detekt (+compose rules), Android Lint, LeakCanary (debug), `verifyQualityGuards` | 8.12.0 + 1.8.0 (0.6.8), 1.23.8 (0.4.27), —, 2.14 |
+
+Pinned below latest on purpose (see `docs/LESSONS.md`): kotlinx-serialization ≤1.10 and Coil ≤3.4 (newer need
+Kotlin ≥2.3.20/2.4 metadata); Compose BOM 2026.09.00 (2026.11.01 needs compileSdk 37.1); Detekt compose-rules 0.4.27.
 
 ## 6. Dispatchers & threading
 - Inject dispatchers via qualifiers (`@IoDispatcher`, `@DefaultDispatcher`) — never hard-code
