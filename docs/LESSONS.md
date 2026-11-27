@@ -28,6 +28,9 @@ Things we learned the hard way while building this app. **Loaded into every Clau
   `android-37.0` installed, stay on BOM 2026.09.00 or set `compileSdkMinor = 1` and install the platform.
 - **2026-11-27 — No type-safe project accessors here.** Root project name has spaces → `TYPESAFE_PROJECT_ACCESSORS`
   fails; use `project(":core:x")`.
+- **2026-11-27 — Comma in project path breaks `internal` in tests.** Kotlin's `-Xfriend-paths` is comma-separated, so
+  `…/Compose and KMP, CMP/…` splits → unit tests "cannot access internal". Root `build.gradle.kts` relocates build dirs
+  to `~/.gradle/project-builds/<name>/` while the path has a comma — outputs (APKs, test reports) live there.
 <!-- e.g. - **2026-11-27 — KSP must match Kotlin.** Hilt failed with "unsupported metadata" → KSP 2.1 with Kotlin 2.2 → always pick the KSP release whose prefix equals the Kotlin version. (`gradle/libs.versions.toml`) -->
 
 ## Architecture & DI

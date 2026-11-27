@@ -1,0 +1,2 @@
+# Retrofit service interfaces are accessed reflectively; Retrofit/OkHttp ship their own consumer rules.
+-keep,allowobfuscation,allowshrinking interface com.example.testagenticaisteup.core.network.auth.AuthRefreshApi

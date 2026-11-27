@@ -1,0 +1,2 @@
+# AuthTokens is serialized with kotlinx.serialization (generated serializer kept by the library's own rules).
+-keep,allowobfuscation class com.example.testagenticaisteup.core.security.token.AuthTokens { *; }

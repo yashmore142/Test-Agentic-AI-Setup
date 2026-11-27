@@ -25,3 +25,12 @@ dependencyResolutionManagement {
 
 rootProject.name = "Test Agentic AI steup"
 include(":app")
+include(":core:common")
+include(":core:model")
+include(":core:domain")
+include(":core:data")
+include(":core:network")
+include(":core:database")
+include(":core:datastore")
+include(":core:security")
+include(":core:testing")
